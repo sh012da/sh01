@@ -457,41 +457,78 @@ footer .f-copy{margin-left:auto;font-family:var(--en);letter-spacing:.16em}
   .frames:hover figure:nth-child(3){transition-delay:.14s}
 }
 
-/* 八つの入口：作品の写真が、ひとりでにゆっくり横へ流れる（2026-12-24 公開後の手直し2）
-   ページはふつうに下へ進む（画面をとどめない・スクロールを横の動きに変えない）。
-   写真は切らず、そのままの形で、大きさと高さを一枚ずつ変える。うしろを一本の糸が縫う。
-   マウスを載せると静かに止まり、指やマウスで送ることもできる。止めるボタンつき */
-.flow{position:relative;margin-top:clamp(64px,8vw,128px);--sh:clamp(360px,60svh,680px)}
-.flow-view{position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.no-js .flow-view{overflow-x:auto}
-.flow-track{position:relative;display:flex;width:max-content;height:calc(var(--sh) + 46px);list-style:none;padding-left:var(--px);will-change:transform}
-.fl{position:relative;z-index:1;flex:none;display:grid;grid-template-rows:var(--t,1fr) auto var(--b,1fr);margin-right:calc(var(--g,8) * 1vw);pointer-events:none}
-.fl a{grid-row:2;display:block;pointer-events:auto;-webkit-user-drag:none}
-.fl img{width:auto;max-width:none;aspect-ratio:var(--r);height:calc(var(--sh) * var(--h) / 100);transition:transform .9s var(--ease);--dgt:1.6s;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
+/* 八つの入口（2026-12-24 公開後の手直し4）：動かさない。八枚がひと目で見え、写真か名前を一回押すと、その作品の場所へ。
+   大きさと高さを一枚ずつ変え、画面の左右の端まで出すものもある（同じ大きさの並び・枠の格子にしない）。
+   絵は切らず、そのままの形で枠の左下に置く。ほかの写真は枠いっぱいに（中心を選んで）。うしろを糸が縫う */
+.flow{position:relative;margin-top:clamp(64px,8vw,128px)}
+.flow-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:0 var(--px);font-size:clamp(15px,1.2vw,18px);font-weight:300;letter-spacing:.16em;color:var(--fg)}
+.flow-h span{font-size:12.5px;letter-spacing:.14em;color:var(--mute)}
+.flow-set{position:relative;list-style:none;container-type:inline-size;margin-top:clamp(26px,3vw,46px);padding-bottom:calc(var(--H,58) * 1% + 52px)}
+.fl{position:absolute;z-index:1;left:calc(var(--x) * 1cqw);top:calc(var(--y) * 1cqw);width:calc(var(--w) * 1cqw)}
+.fl a{display:block}
+.fl-f{display:block;aspect-ratio:var(--a);overflow:hidden;transition:transform .9s var(--ease)}
+.fl img{width:100%;height:100%;object-fit:cover;object-position:var(--p,50% 50%);--dgt:1.6s}
+.fl.paint .fl-f{overflow:visible}
+.fl.paint img{object-fit:contain;object-position:0% 100%}
 .fl-c{display:flex;align-items:baseline;gap:10px;margin-top:12px;font-size:clamp(13.5px,1vw,15px);letter-spacing:.1em;line-height:1.6;color:var(--mute);white-space:nowrap;transition:color .5s;text-shadow:0 0 1px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg),0 0 10px var(--bg)}
+.fl.bl .fl-c{padding-left:var(--px)}
+.fl.br .fl-c{justify-content:flex-end;padding-right:var(--px)}
 .fl-c b{font-family:var(--en);font-style:italic;font-weight:300;font-size:13px;letter-spacing:.06em;color:var(--sand)}
 .fl-c small{font-size:.8em;letter-spacing:.02em}
 .fl-c em{font-style:normal;font-size:.82em;letter-spacing:.16em;color:var(--sand)}
 .fl-c::after{content:"↓";font-family:var(--en);color:var(--sand);transition:transform .45s var(--ease)}
-.fl a:hover .fl-c{color:var(--hi)}
+.fl a:hover .fl-c,.fl a:focus-visible .fl-c{color:var(--hi)}
 .fl a:hover .fl-c::after{transform:translateY(3px)}
-@media (hover:hover){.fl a:hover img{transform:translateY(-8px)}}
+@media (hover:hover){.fl a:hover .fl-f{transform:translateY(-6px)}}
 .flow-ito{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
-.flow-ito path{fill:none;stroke:var(--sand);stroke-opacity:.55;stroke-width:1;stroke-linecap:round}
-.flow-foot{display:flex;justify-content:flex-end;padding:6px var(--px) 0}
-.no-js .flow-foot{display:none}
-.flow-stop{font-family:var(--en);font-size:14px;line-height:1;letter-spacing:0;color:var(--mute);padding:8px 6px;transition:color .3s}
-.flow-stop:hover{color:var(--fg)}
+.flow-ito path{fill:none;stroke:var(--sand);stroke-opacity:.5;stroke-width:1;stroke-linecap:round}
 @media (max-width:760px){
-  /* スマホは上下二段に互い違い。となりの写真と横に重なりながら流れる（縦には重ならない） */
-  .flow{--sh:clamp(400px,60svh,540px)}
-  /* 写真が入れ替わって幅が変わっても、次の写真の位置は変えない（二段の互い違いが重ならないように）。--r0 は、この席がもともと想定していた縦横比 */
-  .fl{margin-right:calc(var(--gm,4) * 1vw + min(var(--sh) * var(--hm,44) / 100 * var(--r0,var(--r)), var(--mw,78) * 1vw) - min(var(--sh) * var(--hm,44) / 100 * var(--r), var(--mw,78) * 1vw));grid-template-rows:var(--tm,1fr) auto var(--bm,1fr)}
-  .fl img{height:min(calc(var(--sh) * var(--hm,44) / 100), calc(var(--mw,78) * 1vw / var(--r)))}
+  /* スマホは左右に互い違い。大きいものは画面の端まで */
+  .flow-set{padding-bottom:calc(var(--Hm,259) * 1% + 24px)}
+  .fl{left:calc(var(--xm) * 1cqw);top:calc(var(--ym) * 1cqw);width:calc(var(--wm) * 1cqw)}
+  .fl-f{aspect-ratio:var(--am,var(--a))}
+  .fl img{object-position:var(--pm,var(--p,50% 50%))}
+  .fl.bl .fl-c,.fl.br .fl-c{padding:0;justify-content:flex-start}
+  .fl.blm .fl-c{padding-left:var(--px)}
+  .fl.brm .fl-c{justify-content:flex-end;padding-right:var(--px)}
   .fl-c{font-size:13px;gap:8px;margin-top:10px}
 }
 @media (prefers-reduced-motion:reduce){
   html:not(.fm).dig-ok .fl img{--dgt:2.2s}
+}
+
+/* 部屋の写真を、画面いっぱいに（2026-12-24 公開後の手直し4）
+   インスタレーションは映像を左右いっぱいに横長で、擬態は写真を一画面いっぱいに、ライブペイントは左の端まで大きく。
+   絵は切らない（描画・展示の絵はそのまま）。写真の上に文字は重ねない */
+.wide{display:block;margin-inline:calc(-1 * var(--bleed))}
+.wide>img,.wide>video{display:block;width:100%;object-fit:cover;object-position:var(--p,50% 50%)}
+#r2 .wide video{aspect-ratio:12/5;height:auto}
+#r3 .wide>img{height:min(calc(100vh - var(--nav)), 66.7vw);height:min(calc(100svh - var(--nav)), 66.7vw)}
+.wide .vbtn,.wide .cap{margin-left:var(--bleed)}
+.w-foot{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(30px,5vw,90px);margin-top:clamp(30px,3.6vw,52px);align-items:start}
+.w-foot>.fig{justify-self:end;width:100%;max-width:460px;margin-top:clamp(10px,3vw,56px)}
+.w-foot>.hunt{justify-self:end;align-self:end;max-width:24em}
+.xl-r{display:grid;grid-template-columns:minmax(0,8.4fr) minmax(0,3.6fr);gap:clamp(24px,3.6vw,64px);align-items:end}
+.xl{margin-left:calc(-1 * var(--bleed))}
+.xl>img{width:100%;aspect-ratio:4/3;max-height:88vh;max-height:88svh;object-fit:cover;object-position:var(--p,50% 50%)}
+.phones{display:flex;align-items:flex-start;gap:clamp(18px,2.6vw,44px);padding-left:clamp(0px,4vw,80px)}
+.phones img{width:clamp(120px,14vw,230px);height:auto;transition:transform .9s var(--ease)}
+.phones img+img{margin-top:clamp(40px,7vw,120px)}
+@media (hover:hover){.phones:hover img{transform:translateY(-6px)}.phones:hover img+img{transition-delay:.08s}}
+@media (max-width:860px){
+  .w-foot,.xl-r{grid-template-columns:minmax(0,1fr)}
+  .w-foot>.fig{justify-self:stretch;max-width:none}
+  .w-foot>.hunt{justify-self:start}
+}
+@media (max-width:760px){
+  .wide,.xl{margin-inline:calc(-1 * var(--px))}
+  .wide .vbtn,.wide .cap{margin-left:var(--px)}
+  #r2 .wide video{aspect-ratio:1/1}
+  #r3 .wide>img{height:auto;aspect-ratio:4/5}
+  .xl>img{aspect-ratio:1/1;max-height:none}
+  .wide>img,.wide>video,.xl>img{object-position:var(--pm,var(--p,50% 50%))}
+  .phones{padding-inline:var(--px)}
+  .phones img{width:38vw}
 }
 
 /* 〈いと〉：問いの「？」から出た一本の糸が、作品のうしろを縫って、最後の「〈いと〉」へ届く */
@@ -978,21 +1015,19 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
   </div>
 </section>
 
-<!-- ═════════ 八つの入口：作品の写真が、ひとりでにゆっくり横へ流れる ═════════ -->
-<section class="flow" id="band" aria-label="制作の八つの入口">
-  <div class="flow-view">
-    <ol class="flow-track">
-      <li class="fl" style="--r:1.358;--h:84;--t:1fr;--b:5fr;--g:9;--hm:44;--mw:84;--gm:-32;--tm:0fr;--bm:1fr"><a href="#r1"><img src="images/next/ent-mori.jpg" width="1400" height="1031" loading="lazy" alt="白・緑・紺の鋭い筆致が重なりあう、横長の油彩《森》"><span class="fl-c"><b>01</b>描画</span></a></li>
-      <li class="fl" style="--r:1.778;--h:56;--t:5fr;--b:2fr;--g:6;--hm:44;--mw:72;--gm:-26;--tm:1fr;--bm:0fr"><a href="#r2"><img src="pp/images/img-263/hodoku/film-poster.jpg" width="1600" height="900" loading="lazy" alt="《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る"><span class="fl-c"><b>02</b>インスタレーション</span></a></li>
-      <li class="fl" style="--r:1.5;--h:70;--t:2fr;--b:3fr;--g:11;--hm:44;--mw:78;--gm:-32;--tm:0fr;--bm:1fr"><a href="#r3"><img src="images/next/hero-mimic.jpg" srcset="images/next/sm/hero-mimic.jpg 1200w, images/next/hero-mimic.jpg 1920w" sizes="(max-width:760px) 80vw, 40vw" width="1920" height="1280" loading="lazy" alt="草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物"><span class="fl-c"><b>03</b>擬態<small>（ミミクリ）</small><em>計画</em></span></a></li>
-      <li class="fl" style="--r:1.5;--h:48;--t:6fr;--b:1fr;--g:7;--hm:44;--mw:62;--gm:-18;--tm:1fr;--bm:0fr"><a href="#r4"><img src="images/exhi-koumi2026/photo-earbones.jpg" width="1600" height="1067" loading="lazy" alt="ガラスケースの黒い台に置かれた、模擬考古資料「コウミカワイルカの耳骨」"><span class="fl-c"><b>04</b>模擬考古学</span></a></li>
-      <li class="fl" style="--r:1.5;--h:76;--t:1fr;--b:3fr;--g:10;--hm:44;--mw:82;--gm:-28;--tm:0fr;--bm:1fr"><a href="#r5"><img src="images/exhi-koumi2026/photo-ware-cups.jpg" width="1400" height="934" loading="lazy" alt="木の円卓に並ぶ、筆致の色をまとった五色のカップと器"><span class="fl-c"><b>05</b>陶</span></a></li>
-      <li class="fl" style="--r:1.5;--h:54;--t:4fr;--b:1fr;--g:6;--hm:44;--mw:68;--gm:-26;--tm:1fr;--bm:0fr"><a href="#r6"><img src="images/exhi-koumi2026/photo-video-window.jpg" width="1600" height="1067" loading="lazy" alt="窓側の通路壁に掛けられたモニターに、稲荷神社の参道が映る"><span class="fl-c"><b>06</b>映像</span></a></li>
-      <li class="fl" style="--r:1.5;--h:80;--t:2fr;--b:2fr;--g:9;--hm:44;--mw:86;--gm:9;--tm:0fr;--bm:1fr"><a href="#r7"><img src="images/next/band-stage.jpg" srcset="images/next/sm/band-stage.jpg 1200w, images/next/band-stage.jpg 1600w" sizes="(max-width:760px) 86vw, 44vw" width="1600" height="1067" loading="lazy" alt="ピアノと歌が響く舞台。右手に、描きあげた大きな画面と脚立"><span class="fl-c"><b>07</b>ライブペイント</span></a></li>
-      <li class="fl" style="--r:.4622;--h:96;--t:1fr;--b:1fr;--g:9;--hm:78;--mw:50;--gm:9;--tm:1fr;--bm:1fr"><a href="#r8"><img src="images/game/screen-rpg.jpg" width="600" height="1298" loading="lazy" alt="RPG「左美都神話」のタイトル画面"><span class="fl-c"><b>08</b>ゲーム</span></a></li>
-    </ol>
-  </div>
-  <div class="flow-foot"><button type="button" class="flow-stop" id="flowStop" aria-pressed="false" aria-label="作品の流れを止める">❚❚</button></div>
+<!-- ═════════ 八つの入口：動かさない。八枚がひと目で見え、一回押すとその作品の場所へ（写真は開くたびに選び直す） ═════════ -->
+<section class="flow" id="band" aria-labelledby="flowH">
+  <p class="flow-h" id="flowH">八つの入口<span>写真を選ぶと、その作品へ</span></p>
+  <ol class="flow-set">
+    <li class="rv fl paint" style="--x:3.5;--y:5;--w:15;--a:.8;--xm:5;--ym:0;--wm:38"><a href="#r1"><span class="fl-f"><img src="images/next/ent-mori.jpg" width="1400" height="1031" loading="lazy" alt="白・緑・紺の鋭い筆致が重なりあう、横長の油彩《森》"></span><span class="fl-c"><b>01</b>描画</span></a></li>
+    <li class="rv fl brm" style="--x:21.5;--y:0;--w:34;--a:4/3;--xm:49;--ym:10;--wm:51;--am:1"><a href="#r2"><span class="fl-f"><img src="pp/images/img-263/hodoku/film-poster.jpg" width="1600" height="900" loading="lazy" alt="《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る"></span><span class="fl-c"><b>02</b>インスタレーション</span></a></li>
+    <li class="rv fl blm" style="--x:59;--y:8;--w:25;--a:3/2;--xm:0;--ym:74;--wm:60;--am:4/3"><a href="#r3"><span class="fl-f"><img src="images/next/sm/hero-mimic.jpg" width="1200" height="800" loading="lazy" alt="草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物"></span><span class="fl-c"><b>03</b>擬態<small>（ミミクリ）</small><em>計画</em></span></a></li>
+    <li class="rv fl br" style="--x:88;--y:1;--w:12;--a:3/4;--xm:66;--ym:82;--wm:30"><a href="#r4"><span class="fl-f"><img src="images/exhi-koumi2026/photo-earbones.jpg" width="1600" height="1067" loading="lazy" alt="ガラスケースの黒い台に置かれた、模擬考古資料「コウミカワイルカの耳骨」"></span><span class="fl-c"><b>04</b>模擬考古学</span></a></li>
+    <li class="rv fl bl" style="--x:0;--y:37;--w:21;--a:3/2;--xm:5;--ym:136;--wm:40;--am:1"><a href="#r5"><span class="fl-f"><img src="images/exhi-koumi2026/photo-ware-cups.jpg" width="1400" height="934" loading="lazy" alt="木の円卓に並ぶ、筆致の色をまとった五色のカップと器"></span><span class="fl-c"><b>05</b>陶</span></a></li>
+    <li class="rv fl brm" style="--x:25;--y:32.5;--w:18;--a:4/3;--xm:50;--ym:142;--wm:50"><a href="#r6"><span class="fl-f"><img src="images/exhi-koumi2026/photo-video-window.jpg" width="1600" height="1067" loading="lazy" alt="窓側の通路壁に掛けられたモニターに、稲荷神社の参道が映る"></span><span class="fl-c"><b>06</b>映像</span></a></li>
+    <li class="rv fl blm" style="--x:47;--y:34;--w:38;--a:16/9;--xm:0;--ym:196;--wm:70;--am:4/3"><a href="#r7"><span class="fl-f"><img src="images/next/band-stage.jpg" width="1600" height="1067" loading="lazy" alt="ピアノと歌が響く舞台。右手に、描きあげた大きな画面と脚立"></span><span class="fl-c"><b>07</b>ライブペイント</span></a></li>
+    <li class="rv fl" style="--x:88;--y:39;--w:8;--a:.4622;--xm:76;--ym:204;--wm:19"><a href="#r8"><span class="fl-f"><img src="images/game/screen-rpg.jpg" width="600" height="1298" loading="lazy" alt="RPG「左美都神話」のタイトル画面"></span><span class="fl-c"><b>08</b>ゲーム</span></a></li>
+  </ol>
 </section>
 
 <!-- ═════════ 01 STATEMENT ═════════ -->
@@ -1039,16 +1074,6 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
     <header class="sh"><b>02</b>Works<span>作品</span></header>
     <div class="wk-top">
       <h2 class="hang" id="wkTitle"><span>描画は、</span><span>入口のひとつ。</span></h2>
-      <ol class="idx rv" aria-label="八つの入口">
-        <li><a href="#r1"><figure style="--a:4/3"><img src="images/next/paint-poster.jpg" width="1280" height="720" loading="lazy" alt="舞台の床で大きな画面に描く作家"></figure><span><b>01</b>描画</span></a></li>
-        <li><a href="#r2"><figure style="--a:4/5"><img src="images/next/win-room.jpg" srcset="images/next/sm/win-room.jpg 1200w, images/next/win-room.jpg 1800w" sizes="(max-width:760px) 92vw, 50vw" width="1800" height="1558" loading="lazy" alt="天井から麻糸が降る、赤い部屋"></figure><span><b>02</b>インスタレーション</span></a></li>
-        <li><a href="#r3"><figure style="--a:1/1"><img src="images/next/ent-mimic.jpg" width="1400" height="933" loading="lazy" alt="砂の上に落ちた、獣の角のように枝分かれした白い流木。ミミクリの手本として記録した本物"></figure><span><b>03</b>擬態<small>（ミミクリ）</small></span></a></li>
-        <li><a href="#r4"><figure style="--a:3/4"><img src="images/exhi-koumi2026/photo-vertebra.jpg" width="1050" height="1400" loading="lazy" alt="イルカの脊椎骨をかたどった陶" style="--p:50% 36%"></figure><span><b>04</b>模擬考古学</span></a></li>
-        <li><a href="#r5"><figure style="--a:1/1"><img src="images/exhi-koumi2026/photo-ware-bowls.jpg" srcset="images/next/sm/photo-ware-bowls.jpg 1200w, images/exhi-koumi2026/photo-ware-bowls.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="1067" loading="lazy" alt="円卓に並ぶ色とりどりの器"></figure><span><b>05</b>陶</span></a></li>
-        <li><a href="#r6"><figure style="--a:4/5"><img src="images/exhi-koumi2026/loop-cut02.jpg" width="1000" height="750" loading="lazy" alt="岩壁の下の赤い社を映した映像の一場面"></figure><span><b>06</b>映像</span></a></li>
-        <li><a href="#r7"><figure style="--a:3/2"><img src="images/next/ent-live.jpg" width="1400" height="933" loading="lazy" alt="舞台の上で巨大な画面に描く作家"></figure><span><b>07</b>ライブペイント</span></a></li>
-        <li><a href="#r8"><figure style="--a:1/1"><img src="images/next/cv-game.jpg" srcset="images/next/sm/cv-game.jpg 1200w, images/next/cv-game.jpg 1800w" sizes="(max-width:760px) 92vw, 50vw" width="1800" height="1100" loading="lazy" alt="色とりどりの丸が並ぶパズルゲームの画面" style="--p:72% 50%"></figure><span><b>08</b>ゲーム</span></a></li>
-      </ol>
     </div>
 
     <!-- 01 描画 -->
@@ -1072,13 +1097,13 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
       </div>
     </article>
 
-    <!-- 02 インスタレーション -->
-    <article class="rm duo" id="r2" aria-labelledby="r2t">
-      <figure class="big vid rv">
-        <video data-src="pp/images/img-263/hodoku/film-720.mp4" data-start="4" muted loop playsinline preload="none" poster="pp/images/img-263/hodoku/film-poster.jpg" width="1280" height="720" aria-label="《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る"></video>
+    <!-- 02 インスタレーション：部屋の映像を、画面の左右いっぱいに横長に -->
+    <article class="rm wide-r" id="r2" aria-labelledby="r2t">
+      <figure class="wide vid rv">
+        <video data-src="pp/images/img-263/hodoku/film-720.mp4" data-src-l="pp/images/img-263/hodoku/film-1080.mp4" data-start="4" muted loop playsinline preload="none" poster="pp/images/img-263/hodoku/film-poster.jpg" width="1280" height="720" aria-label="《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る"></video>
         <button type="button" class="vbtn" data-play="部屋の映像を見る" aria-pressed="false">▶ 部屋の映像を見る</button>
       </figure>
-      <div class="side">
+      <div class="w-foot">
         <div class="rv">
           <span class="lb-n">02</span>
           <h3 class="lb-w" id="r2t">インスタレーション</h3>
@@ -1089,10 +1114,10 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
       </div>
     </article>
 
-    <!-- 03 擬態（ミミクリ） -->
-    <article class="rm duo rev" id="r3" aria-labelledby="r3t">
-      <a class="big fig rv" href="pp/263/263-M.html"><img src="images/next/win-mimicry.jpg" width="1264" height="842" loading="lazy" alt="海を望む草地に、漁具のロープを抱く流木がひとつ置かれた設置イメージ"><span class="cap"><b>《ミミクリ》</b>計画　2026　にかほ（設置イメージ）</span></a>
-      <div class="side">
+    <!-- 03 擬態（ミミクリ）：写真を画面いっぱいに -->
+    <article class="rm wide-r" id="r3" aria-labelledby="r3t">
+      <a class="wide fig rv" href="pp/263/263-M.html"><img src="images/next/win-mimicry.jpg" width="1264" height="842" loading="lazy" alt="海を望む草地に、漁具のロープを抱く流木がひとつ置かれた設置イメージ" style="--p:52% 58%"><span class="cap"><b>《ミミクリ》</b>計画　2026　にかほ（設置イメージ）</span></a>
+      <div class="w-foot">
         <div class="rv">
           <span class="lb-n">03</span>
           <h3 class="lb-w" id="r3t">擬態<small>（ミミクリ）</small></h3>
@@ -1162,27 +1187,29 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
       </article>
     </div>
 
-    <!-- 07 ライブペイント ／ 08 ゲーム -->
-    <div class="pair rev pair-w">
-      <article class="rm lag" id="r7" aria-labelledby="r7t">
-        <a class="fig rv" href="index-profile.html"><img src="images/next/ent-live.jpg" width="1400" height="933" loading="lazy" alt="暗い舞台の上で脚立に乗り、巨大な画面に描く作家"></a>
-        <div class="r-lb rv">
-          <span class="lb-n">07</span>
-          <h3 class="lb-w" id="r7t">ライブペイント</h3>
-          <p class="lb-s">観客の前で、<span class="nb">数メートルの画面を描きあげる。</span></p>
-          <p class="lb-go"><a class="more" href="index-profile.html">プロフィールと経歴</a></p>
-        </div>
-      </article>
-      <article class="rm" id="r8" aria-labelledby="r8t">
-        <a class="fig rv" href="game/g.html"><img src="images/next/cv-game.jpg" srcset="images/next/sm/cv-game.jpg 1200w, images/next/cv-game.jpg 1800w" sizes="(max-width:760px) 92vw, 50vw" width="1800" height="1100" loading="lazy" alt="暗い画面に色とりどりの丸が並ぶ、パズルゲームの画面"></a>
-        <div class="r-lb rv">
+    <!-- 07 ライブペイント：舞台の写真を大きく、画面の左の端まで -->
+    <article class="rm xl-r" id="r7" aria-labelledby="r7t">
+      <a class="xl fig rv" href="index-profile.html"><img src="images/next/ent-live.jpg" width="1400" height="933" loading="lazy" alt="暗い舞台の上で脚立に乗り、巨大な画面に描く作家" style="--p:45% 50%"></a>
+      <div class="r-lb rv">
+        <span class="lb-n">07</span>
+        <h3 class="lb-w" id="r7t">ライブペイント</h3>
+        <p class="lb-s">観客の前で、<span class="nb">数メートルの画面を描きあげる。</span></p>
+        <p class="lb-go"><a class="more" href="index-profile.html">プロフィールと経歴</a></p>
+      </div>
+    </article>
+
+    <!-- 08 ゲーム：ふたつの画面を、高さをずらして -->
+    <article class="rm duo rev gm-r" id="r8" aria-labelledby="r8t">
+      <a class="big phones rv" href="game/g.html" tabindex="-1"><img src="images/game/screen-rpg.jpg" width="600" height="1298" loading="lazy" alt="RPG「左美都神話」のタイトル画面"><img src="images/game/screen-puzzle.jpg" width="600" height="1298" loading="lazy" alt="パズル「左美都村の記憶」のプレイ画面。色の実が並ぶ盤面"></a>
+      <div class="side">
+        <div class="rv">
           <span class="lb-n">08</span>
           <h3 class="lb-w" id="r8t">ゲーム</h3>
           <p class="lb-s">左美都の神話から生まれた、<span class="nb">遊べる物語。</span></p>
           <p class="lb-go"><a class="btn" href="game/g.html">ゲームで遊ぶ</a></p>
         </div>
-      </article>
-    </div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -1619,6 +1646,167 @@ window.digIn = function(m){
   window.addEventListener('load', function(){ load(S[1 % S.length]); });
 })();
 
+/* ── 開くたびに選び直す写真（2026-12-24 公開後の手直し4）：八つの入口、部屋、展示、企画提案。
+      どれも縮小しただけで、加工はしていない。絵は切らない（枠の中にそのままの形で置く）。
+      上の大きな写真にいま出ているものは避ける。p／pm は、枠いっぱいに入れるときの中心（パソコン／スマホ） ── */
+(function(){
+  function rnd(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function mix(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var base = function(u){ return (u || '').split('/').pop(); }, inHero = {}, used = {};
+  [].forEach.call(document.querySelectorAll('.hero .sc img'), function(m){ inHero[base(m.getAttribute('data-src') || m.getAttribute('src'))] = 1; });
+  /* 上の大きな写真と、すでにこのページで選んだ写真は避ける（同じ写真が二度出ないように） */
+  [].forEach.call(document.querySelectorAll('#qz img'), function(m){ used[base(m.getAttribute('src'))] = 1; });
+  function seen(e){ return inHero[base(e.src)] || used[base(e.src)] || (e.big && (inHero[base(e.big)] || used[base(e.big)])); }
+  function free(c){ var ok = c.filter(function(e){ return !seen(e); }); return ok.length ? ok : c; }
+  function pick(c){ var e = rnd(free(c)); used[base(e.src)] = 1; if (e.big) used[base(e.big)] = 1; return e; }
+  function E(src, w, h, alt, o){ var e = { src:src, w:w, h:h, alt:alt }; for (var k in o || {}) e[k] = o[k]; return e; }
+  function put(m, e, sizes){
+    if (!m || !e) return;
+    m.removeAttribute('srcset'); m.removeAttribute('sizes');
+    if (e.set){ m.setAttribute('srcset', e.set); m.setAttribute('sizes', sizes || '(max-width:760px) 92vw, 50vw'); }
+    m.src = e.src; m.width = e.w; m.height = e.h; m.alt = e.alt;
+    if (e.p) m.style.setProperty('--p', e.p); else m.style.removeProperty('--p');
+    if (e.pm) m.style.setProperty('--pm', e.pm); else m.style.removeProperty('--pm');
+  }
+  var N = 'images/next/', K = 'images/exhi-koumi2026/';
+  function sm(f, w, h){ return N + 'sm/' + f + ' 1200w, ' + N + f + ' ' + w + 'w'; }
+
+  /* 絵（年と題）：描画の入口と、描画の部屋で使う */
+  var PAINT = [
+    E(N + 'ent-mori.jpg', 1400, 1031, '白・緑・紺の鋭い筆致が重なりあう、横長の油彩《森》', { t:'《森》', y:2025 }),
+    E(N + 'cv-hayashi.jpg', 1800, 1357, '青・緑・赤の筆致が縦に流れる、二枚組の油彩《林(3)》', { t:'《林(3)》', y:2025, set:sm('cv-hayashi.jpg', 1800) }),
+    E(N + 'win-sanmyaku.jpg', 1800, 1200, '舞台に立てられた、高さ5メートルの油彩《山脈》', { t:'《山脈》', y:2024, set:sm('win-sanmyaku.jpg', 1800), room:1 }),
+    E(N + 'fl-sekijun.jpg', 952, 1400, '白い地に、赤と青の細い筆致が立ちのぼる縦長の油彩《石筍》', { t:'《石筍》', y:2023 }),
+    E(N + 'fl-suzuran.jpg', 1125, 1400, '白く柔らかな形を、青と赤の線が縁どる縦長の油彩《スズラン》', { t:'《スズラン》', y:2022 }),
+    E(N + 'fl-yuyake.jpg', 1106, 1400, '赤・橙・黄の帯と青緑の筆致が横に重なる、縦長の油彩《夕焼け》', { t:'《夕焼け》', y:2021 })
+  ];
+  var MIMIC = [
+    E(N + 'win-mimicry.jpg', 1264, 842, '海を望む草地に、漁具のロープを抱く流木がひとつ置かれた設置イメージ', { p:'52% 58%', pm:'52% 55%', cap:'<b>《ミミクリ》</b><span class="nb">計画　2026　にかほ（設置イメージ）</span>' }),
+    E(N + 'sm/hero-mimic.jpg', 1200, 800, '草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物', { big:N + 'hero-mimic.jpg', bw:1920, bh:1280, p:'50% 42%', pm:'48% 45%', cap:'<b>《ミミクリ》の手本</b><span class="nb">草むらの流木と、漁具のロープ（本物）</span>' }),
+    E(N + 'ent-mimic.jpg', 1400, 933, '砂の上に落ちた、獣の角のように枝分かれした白い流木。ミミクリの手本として記録した本物', { big:N + 'wide-mimic-antler.jpg', bw:1800, bh:1200, p:'58% 45%', pm:'60% 48%', cap:'<b>《ミミクリ》の手本</b><span class="nb">獣の角のような流木（本物）</span>' }),
+    E(N + 'fl-mimic-log.jpg', 1400, 933, '護岸の角に寄った流木の丸太。ミミクリの手本として記録した本物', { big:N + 'wide-mimic-log.jpg', bw:1800, bh:1200, p:'45% 60%', pm:'42% 58%', cap:'<b>《ミミクリ》の手本</b><span class="nb">護岸に寄った流木の丸太（本物）</span>' }),
+    E(N + 'fl-mimic-drift.jpg', 1400, 933, '波打ち際に打ち上げられた、白い流木の群れ。ミミクリの手本として記録した本物', { big:N + 'wide-mimic-drift.jpg', bw:2000, bh:1333, p:'55% 45%', pm:'52% 45%', cap:'<b>《ミミクリ》の手本</b><span class="nb">波打ち際に寄り集まった流木（本物）</span>' })
+  ];
+  var LIVE = [
+    E(N + 'band-stage.jpg', 1600, 1067, 'ピアノと歌が響く舞台。右手に、描きあげた大きな画面と脚立', { big:N + 'wide-stage.jpg', bw:1920, bh:1280, p:'62% 58%', pm:'66% 58%' }),
+    E(N + 'ent-live.jpg', 1400, 933, '暗い舞台の上で脚立に乗り、巨大な画面に描く作家', { p:'45% 50%', pm:'45% 50%' }),
+    E(N + 'fl-ladder.jpg', 1400, 933, '脚立に乗り、壁のように大きな画面に描く作家', { big:N + 'hero-ladder.jpg', bw:2400, bh:1600, p:'62% 45%', pm:'66% 45%' }),
+    E(N + 'paint-poster.jpg', 1280, 720, '舞台の床で大きな画面に描く作家', { p:'55% 60%', pm:'60% 60%', band:1 })
+  ];
+
+  /* ── 八つの入口 ── */
+  var BAND = [
+    PAINT.filter(function(e){ return !e.room; }),
+    [ E('pp/images/img-263/hodoku/film-poster.jpg', 1600, 900, '《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る'),
+      E(N + 'pp-263-room.jpg', 1600, 1385, '暗い部屋の天井から麻糸が降り、赤い電光が灯る展示室'),
+      E(N + 'ent-inst.jpg', 1400, 933, 'コンクリートの柱と白い壁に掛かる油彩と、壁のモニター', { p:'45% 50%', pm:'40% 50%' }) ],
+    MIMIC,
+    [ E(K + 'photo-earbones.jpg', 1600, 1067, 'ガラスケースの黒い台に置かれた、模擬考古資料「コウミカワイルカの耳骨」', { p:'55% 50%' }),
+      E(N + 'sm/photo-excavated.jpg', 1200, 800, 'ガラスケースに並ぶ、模擬考古資料の古い器と破片', { p:'42% 50%' }),
+      E(K + 'photo-vertebra.jpg', 1050, 1400, '白い台の上に置かれた、模擬考古資料「コウミカワイルカの椎骨」'),
+      E(K + 'photo-chamber.jpg', 1050, 1400, '奥の小部屋。壁に資料パネル、手前のアクリルケースに磁土の骨') ],
+    [ E(K + 'photo-ware-cups.jpg', 1400, 934, '木の円卓に並ぶ、筆致の色をまとった五色のカップと器', { p:'55% 60%', pm:'52% 60%' }),
+      E(N + 'sm/photo-ware-bowls.jpg', 1200, 800, '木の円卓に輪になって並ぶ、色とりどりの筆致の器'),
+      E(K + 'photo-ware-table.jpg', 1600, 1067, '館内の円卓に輪になって並ぶ、左美都焼きの器', { p:'50% 55%' }) ],
+    [ E(K + 'photo-video-window.jpg', 1600, 1067, '窓側の通路壁に掛けられたモニターに、稲荷神社の参道が映る', { p:'72% 50%', pm:'78% 45%' }),
+      E(K + 'photo-video-inari.jpg', 1800, 1200, 'コンクリートの壁に掛けられたモニターに、稲荷神社の岩肌の映像が映る', { p:'55% 40%', pm:'58% 35%' }),
+      E(K + 'photo-video-samizu.jpg', 1400, 934, '油彩の右手、白い壁のモニターに左美都の取材映像が映る', { p:'40% 50%', pm:'45% 45%' }),
+      E(N + 'sm/hero-bk5.jpg', 1200, 800, '暗い部屋の壁に映る、沢と草むらの映像', { p:'52% 55%' }),
+      E(K + 'loop-cut01.jpg', 1000, 750, '映像の一場面。稲荷神社の幟が立つ、木々のあいだの石段') ],
+    LIVE,
+    [ E('images/game/screen-rpg.jpg', 600, 1298, 'RPG「左美都神話」のタイトル画面'),
+      E('images/game/screen-puzzle.jpg', 600, 1298, 'パズル「左美都村の記憶」のプレイ画面。色の実が並ぶ盤面') ]
+  ];
+  [].forEach.call(document.querySelectorAll('#band .fl'), function(li, i){ if (BAND[i]) put(li.querySelector('img'), pick(BAND[i])); });
+
+  /* ── 描画の部屋：絵を三点 ── */
+  var pl = document.querySelector('#r1 .plates');
+  if (pl){
+    var three = mix(free(PAINT)).concat(mix(PAINT.filter(seen))).slice(0, 3).sort(function(a, b){ return PAINT.indexOf(a) - PAINT.indexOf(b); });
+    [].forEach.call(pl.children, function(li, i){
+      var e = three[i]; if (!e) return;
+      li.style.setProperty('--r', (e.w / e.h).toFixed(4));
+      put(li.querySelector('img'), e);
+      li.querySelector('.cap').innerHTML = '<b>' + e.t + '</b>' + e.y;
+    });
+  }
+  /* ── インスタレーションの部屋：映像は、大きな画面なら細やかな版で。脇の一枚 ── */
+  var v = document.querySelector('#r2 video'), NET = navigator.connection || {};
+  if (v && window.innerWidth > 1000 && !NET.saveData) v.setAttribute('data-src', v.getAttribute('data-src-l'));
+  var f2 = document.querySelector('#r2 .w-foot>.fig');
+  if (f2){
+    var KM = { cap:'<b>《二重の遠景》</b><span class="nb">2026　小海町高原美術館</span>', href:'exhibition/koumi2026/ex-koumi2026.html' };
+    var e2 = pick([
+      E(N + 'ent-inst.jpg', 1400, 933, 'コンクリートの柱と白い壁に掛かる油彩と、壁のモニター', KM),
+      E(N + 'sm/hero-km2.jpg', 1200, 800, '大きな窓の光が入る展示室と、コンクリートの壁のモニターに映る映像', KM),
+      E(N + 'sm/hero-bk5.jpg', 1200, 800, '暗い部屋の壁に映る、沢と草むらの映像', { cap:'<b>「左美都の記憶と地脈」</b><span class="nb">映像インスタレーション</span>　<span class="nb">2024　北野カルチュラルセンター</span>', href:'exhibition/ex-bunka.html' })
+    ]);
+    put(f2.querySelector('img'), e2); f2.querySelector('.cap').innerHTML = e2.cap; f2.href = e2.href;
+  }
+  /* ── 擬態の部屋：一画面いっぱいに ── */
+  var f3 = document.querySelector('#r3 .wide');
+  if (f3){
+    var e3 = pick(MIMIC), m3 = f3.querySelector('img');
+    put(m3, e3.big ? E(e3.big, e3.bw, e3.bh, e3.alt, { set:e3.src + ' ' + e3.w + 'w, ' + e3.big + ' ' + e3.bw + 'w', p:e3.p, pm:e3.pm }) : e3, '100vw');
+    f3.querySelector('.cap').innerHTML = e3.cap;
+  }
+  /* ── 陶の部屋 ── */
+  var f5 = document.querySelector('#r5>.fig img');
+  put(f5, pick([
+    E(K + 'photo-ware-bowls.jpg', 1600, 1067, '木の円卓に輪になって並ぶ、色とりどりの筆致の器', { set:N + 'sm/photo-ware-bowls.jpg 1200w, ' + K + 'photo-ware-bowls.jpg 1600w' }),
+    E(K + 'photo-ware-cups.jpg', 1400, 934, '木の円卓に並ぶ、筆致の色をまとった五色のカップと器'),
+    E(K + 'photo-ware-table.jpg', 1600, 1067, '館内の円卓に輪になって並ぶ、左美都焼きの器')
+  ]));
+  /* ── 映像の部屋：三つの場面の順番を替える（大きく出る一枚が変わる） ── */
+  var fr = document.querySelector('#r6 .frames');
+  if (fr){
+    var figs = [].slice.call(fr.children);
+    mix(figs.map(function(f){ var m = f.querySelector('img'); return E(m.getAttribute('src'), m.width, m.height, m.alt); }))
+      .forEach(function(e, i){ put(figs[i].querySelector('img'), e); });
+  }
+  /* ── ライブペイントの部屋：大きく ── */
+  var f7 = document.querySelector('#r7 .xl img');
+  if (f7){
+    var e7 = pick(LIVE.filter(function(e){ return !e.band; }));
+    put(f7, e7.big ? E(e7.big, e7.bw, e7.bh, e7.alt, { set:e7.src + ' ' + e7.w + 'w, ' + e7.big + ' ' + e7.bw + 'w', p:e7.p, pm:e7.pm }) : e7, '(max-width:760px) 100vw, 80vw');
+  }
+  /* ── 展示：それぞれの展示の写真から一枚 ── */
+  var EXS = '(max-width:760px) 70vw, 40vw';
+  var EX = [
+    [ E(N + 'pp-263-room.jpg', 1600, 1385, '暗い部屋の天井から麻糸が降り、赤い電光が灯る展示室', { set:sm('pp-263-room.jpg', 1600) }),
+      E(N + 'hero-nk.jpg', 2400, 2078, '赤い光の暗い部屋。天井から糸が降り、電光の塊が下がる', { set:sm('hero-nk.jpg', 2400) }) ],
+    [ E(K + 'photo-pillar-both.jpg', 1000, 667, 'コンクリートの柱の二面に掛かる二点の油彩と、白い壁のモニター'),
+      E(N + 'hero-km1.jpg', 1800, 1200, 'コンクリートの柱に掛かる油彩と縦長の油彩、スタンドのモニター、奥の展示室へ続く入口', { set:sm('hero-km1.jpg', 1800) }),
+      E(N + 'hero-km2.jpg', 1600, 1067, '大きな窓の光が入る展示室と、コンクリートの壁のモニターに映る映像', { set:sm('hero-km2.jpg', 1600) }),
+      E(N + 'hero-km3.jpg', 1400, 934, '柱に掛かる油彩と、スタンドのモニター、奥へ続く展示室', { set:sm('hero-km3.jpg', 1400) }),
+      E(N + 'hero-koumi.jpg', 2400, 1600, 'コンクリートの柱に掛かる油彩と、白い壁のモニター、光の入る展示室', { set:sm('hero-koumi.jpg', 2400) }) ],
+    [ E(N + 'win-hall.jpg', 1800, 1200, '美術館の展示室の壁に沿って並ぶ、横長の油彩', { set:sm('win-hall.jpg', 1800) }),
+      E(N + 'hero-tk1.jpg', 1920, 1280, '天井の照明の下、美術館の長い壁に沿って続く横長の油彩と、中央の展示台', { set:sm('hero-tk1.jpg', 1920) }),
+      E(N + 'hero-tk2.jpg', 1920, 1280, '正面の壁いっぱいに続く横長の油彩と、手前に並ぶ腰掛けと展示台', { set:sm('hero-tk2.jpg', 1920) }),
+      E(N + 'hero-tk3.jpg', 1920, 1280, '左右の壁に横長の油彩が続く、奥行きのある展示室', { set:sm('hero-tk3.jpg', 1920) }),
+      E(N + 'hero-tk4.jpg', 2400, 1600, '両側の壁に横長の油彩が並ぶ、長い展示室を奥まで見通した眺め', { set:sm('hero-tk4.jpg', 2400) }) ],
+    [ E(N + 'ex-bunka.jpg', 1400, 933, '黒い床の展示室の壁に並ぶ、色鮮やかな油彩'),
+      E(N + 'hero-bk1.jpg', 1920, 1280, '磨かれた床に映り込む、壁ぞいに並ぶ油彩と解説の板', { set:sm('hero-bk1.jpg', 1920) }),
+      E(N + 'hero-bk2.jpg', 1920, 1280, '天井の照明に照らされた広い展示室の壁に並ぶ油彩と、中央の長い腰掛け', { set:sm('hero-bk2.jpg', 1920) }),
+      E(N + 'hero-bk3.jpg', 1920, 1280, '手前の大きな油彩から奥へと続く、広い展示室', { set:sm('hero-bk3.jpg', 1920) }),
+      E(N + 'hero-bk5.jpg', 1920, 1280, '暗い部屋の壁に映る、沢と草むらの映像', { set:sm('hero-bk5.jpg', 1920) }) ]
+  ];
+  [].forEach.call(document.querySelectorAll('#exhibitions .exc>li'), function(li, i){ if (EX[i]) put(li.querySelector('img'), pick(EX[i]), EXS); });
+  /* ── 企画提案：それぞれの完成イメージから一枚 ── */
+  var PP = [
+    [ E(N + 'pp-261-2.jpg', 1408, 768, '霧の森に吊られた帳のあいだで、大人と子どもが布に触れる完成イメージ'),
+      E(N + 'pp-261-3.jpg', 1408, 768, '霧の池へ向かう森の小道の両側に、土の色の帳が吊られている完成イメージ'),
+      E(N + 'pp-261-4.jpg', 1408, 768, '池のほとりの小道に沿って、土の色のメッシュの帳が連なり、人々がそのあいだを歩く完成イメージ'),
+      E(N + 'pp-261-5.jpg', 1401, 752, '池を背に、斜面に重なる帳の完成イメージ'),
+      E(N + 'pp-261-6.jpg', 1408, 768, '木立のあいだに低く張られた帳の完成イメージ') ],
+    [ E(N + 'pp-262-night.jpg', 1026, 574, '星空の山を背に、草原に立てた巨大な青い絵画のあいだを人々が歩く夜の展示イメージ'),
+      E(N + 'pp-262-day.jpg', 1088, 574, '昼、山を背に草原に立てた巨大な絵画の展示イメージ'),
+      E(N + 'pp-262-groundnight.jpg', 888, 496, '夜、星空の下で大地に寝かせた絵画のあいだを歩く人々の展示イメージ'),
+      E(N + 'pp-262-groundday.jpg', 998, 496, '昼、山を望む草原に寝かせた絵画の展示イメージ') ]
+  ];
+  [].forEach.call(document.querySelectorAll('.pp-cards>.pc'), function(a, i){ if (PP[i]) put(a.querySelector('img'), rnd(PP[i])); });
+})();
+
 /* ── 作品の映像：見えているあいだだけ流す。ボタンでいつでも止められる。
       スマホでは重い映像（描いているところ）は、押したときだけ読み込む ── */
 (function(){
@@ -1775,7 +1963,7 @@ window.digIn = function(m){
 /* ── 礫のように漂う：散らした写真が、スクロールにつれて少しずつ違う速さで動く（上下だけ・大きさは変えない） ── */
 (function(){
   if (!('translate' in document.documentElement.style)) return;
-  var Q = '.idx>li,.plates>li,#r2 .side>.fig';
+  var Q = '.plates>li,#r2 .w-foot>.fig';
   var items = [].slice.call(document.querySelectorAll(Q)).map(function(el){ return { el:el }; });
   if (!items.length) return;
   var small = matchMedia('(max-width:760px)'), K = 1, raf = 0;
@@ -1803,176 +1991,53 @@ window.digIn = function(m){
   layout();
 })();
 
-/* ── 八つの入口：作品の写真が、ひとりでにゆっくり横へ流れる（ページのスクロールとは関係なく、時間で進む）。
-      八枚の写しを後ろにつなぎ、切れ目なく回る。うしろを一本の糸が縫い、画面に入ったとき左から通っていく。
-      マウスを載せると静かに止まり、指やマウスで送れる。キーで選んだ写真は前へ。止めるボタンつき。
-      画面の外にあるあいだは止めておく。動きを減らす設定の人には、半分の速さで ── */
+/* ── 八つの入口：写真は動かさない。うしろを一本の糸が、番号の順に縫う
+      （パソコンは二段それぞれ、左の端から右の端へ。スマホは一本で互い違いに）。画面に入ったとき、左から通っていく ── */
 (function(){
   var sec = document.getElementById('band'); if (!sec) return;
-  var view = sec.querySelector('.flow-view'), track = sec.querySelector('.flow-track'), stopB = document.getElementById('flowStop');
-  var orig = [].slice.call(track.children), n = orig.length;
-  /* 開くたびに、八つの入口それぞれの写真を、その系の写真の中から一枚選ぶ（上の大きな写真と同じものは避ける）。
-     どれも縮小しただけで、切ったり加工したりはしていない。[写真, 幅, 高さ, 説明] */
-  var POOL = [
-    [ ['images/next/ent-mori.jpg', 1400, 1031, '白・緑・紺の鋭い筆致が重なりあう、横長の油彩《森》'],
-      ['images/next/cv-hayashi.jpg', 1800, 1357, '青・緑・赤の筆致が縦に流れる、二枚組の油彩《林(3)》'],
-      ['images/next/fl-yuyake.jpg', 1106, 1400, '赤・橙・黄の帯と青緑の筆致が横に重なる、縦長の油彩《夕焼け》'],
-      ['images/next/fl-suzuran.jpg', 1125, 1400, '白く柔らかな形を、青と赤の線が縁どる縦長の油彩《スズラン》'],
-      ['images/next/fl-sekijun.jpg', 952, 1400, '白い地に、赤と青の細い筆致が立ちのぼる縦長の油彩《石筍》'] ],
-    [ ['pp/images/img-263/hodoku/film-poster.jpg', 1600, 900, '《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る'],
-      ['images/next/pp-263-room.jpg', 1600, 1385, '暗い部屋の天井から麻糸が降り、赤い電光が灯る展示室'],
-      ['images/next/ent-inst.jpg', 1400, 933, 'コンクリートの柱と白い壁に掛かる油彩と、壁のモニター'] ],
-    [ ['images/next/sm/hero-mimic.jpg', 1200, 800, '草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物'],
-      ['images/next/ent-mimic.jpg', 1400, 933, '砂の上に落ちた、獣の角のように枝分かれした白い流木。ミミクリの手本として記録した本物'],
-      ['images/next/fl-mimic-log.jpg', 1400, 933, '護岸の角に寄った流木の丸太。ミミクリの手本として記録した本物'],
-      ['images/next/fl-mimic-drift.jpg', 1400, 933, '波打ち際に打ち上げられた、白い流木の群れ。ミミクリの手本として記録した本物'],
-      ['images/next/win-mimicry.jpg', 1264, 842, '海を望む草地に、漁具のロープを抱く流木がひとつ置かれた設置イメージ'] ],
-    [ ['images/exhi-koumi2026/photo-earbones.jpg', 1600, 1067, 'ガラスケースの黒い台に置かれた、模擬考古資料「コウミカワイルカの耳骨」'],
-      ['images/next/sm/photo-excavated.jpg', 1200, 800, 'ガラスケースに並ぶ、模擬考古資料の古い器と破片'],
-      ['images/exhi-koumi2026/photo-vertebra.jpg', 1050, 1400, '白い台の上に置かれた、模擬考古資料「コウミカワイルカの椎骨」'],
-      ['images/exhi-koumi2026/photo-chamber.jpg', 1050, 1400, '奥の小部屋。壁に資料パネル、手前のアクリルケースに磁土の骨'] ],
-    [ ['images/exhi-koumi2026/photo-ware-cups.jpg', 1400, 934, '木の円卓に並ぶ、筆致の色をまとった五色のカップと器'],
-      ['images/next/sm/photo-ware-bowls.jpg', 1200, 800, '木の円卓に輪になって並ぶ、色とりどりの筆致の器'],
-      ['images/exhi-koumi2026/photo-ware-table.jpg', 1600, 1067, '館内の円卓に輪になって並ぶ、左美都焼きの器'] ],
-    [ ['images/exhi-koumi2026/photo-video-window.jpg', 1600, 1067, '窓側の通路壁に掛けられたモニターに、稲荷神社の参道が映る'],
-      ['images/exhi-koumi2026/photo-video-inari.jpg', 1800, 1200, 'コンクリートの壁に掛けられたモニターに、稲荷神社の岩肌の映像が映る'],
-      ['images/exhi-koumi2026/photo-video-samizu.jpg', 1400, 934, '油彩の右手、白い壁のモニターに左美都の取材映像が映る'],
-      ['images/next/sm/hero-bk5.jpg', 1200, 800, '暗い部屋の壁に映る、沢と草むらの映像'],
-      ['images/exhi-koumi2026/loop-cut01.jpg', 1000, 750, '映像の一場面。稲荷神社の幟が立つ、木々のあいだの石段'] ],
-    [ ['images/next/band-stage.jpg', 1600, 1067, 'ピアノと歌が響く舞台。右手に、描きあげた大きな画面と脚立'],
-      ['images/next/ent-live.jpg', 1400, 933, '舞台の上で巨大な画面に描く作家'],
-      ['images/next/fl-ladder.jpg', 1400, 933, '脚立に乗り、壁のように大きな画面に描く作家'],
-      ['images/next/paint-poster.jpg', 1280, 720, '舞台の床で大きな画面に描く作家'],
-      ['images/next/sm/win-sanmyaku.jpg', 1200, 800, '舞台に立てられた、高さ5メートルの油彩《山脈》'] ],
-    [ ['images/game/screen-rpg.jpg', 600, 1298, 'RPG「左美都神話」のタイトル画面'],
-      ['images/game/screen-puzzle.jpg', 600, 1298, 'パズル「左美都村の記憶」のプレイ画面。色の実が並ぶ盤面'] ]
-  ];
-  var inHero = {}, base = function(u){ return (u || '').split('/').pop(); };
-  [].forEach.call(document.querySelectorAll('.hero .sc img'), function(m){ inHero[base(m.getAttribute('data-src') || m.getAttribute('src'))] = 1; });
-  orig.forEach(function(li, i){
-    var c = POOL[i]; if (!c) return;
-    var ok = c.filter(function(e){ return !inHero[base(e[0])]; }); if (!ok.length) ok = c;
-    var e = ok[Math.floor(Math.random() * ok.length)], m = li.querySelector('img'), r = e[1] / e[2];
-    m.removeAttribute('srcset'); m.removeAttribute('sizes');
-    m.src = e[0]; m.width = e[1]; m.height = e[2]; m.alt = e[3];
-    li.style.setProperty('--r0', li.style.getPropertyValue('--r')); li.style.setProperty('--r', r.toFixed(4));
-    /* 縦長の写真は、横長の席に入っても小さくなりすぎないように */
-    if (r < 1) li.style.setProperty('--h', Math.max(parseFloat(li.style.getPropertyValue('--h')) || 60, 72));
-  });
-  orig.forEach(function(li){
-    var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true');
-    [].forEach.call(c.querySelectorAll('a'), function(a){ a.tabIndex = -1; });
-    [].forEach.call(c.querySelectorAll('img'), function(m){ m.alt = ''; });
-    track.appendChild(c);
-  });
-  var items = [].slice.call(track.children), imgs = items.map(function(li){ return li.querySelector('img'); });
-  var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
-  svg.setAttribute('class', 'flow-ito'); svg.setAttribute('aria-hidden', 'true'); svg.appendChild(path); track.insertBefore(svg, track.firstChild);
-  imgs.forEach(function(m){ m.classList.add('dg'); m.draggable = false; if (window.digVars) window.digVars(m); });
-  var fy = orig.map(function(){ return .3 + Math.random() * .4; });   /* 糸が写真のうしろを通る高さ。来るたびに少し変わる */
-  var setW = 1, o = 0, spd = 0, last = 0, raf = 0, L = 0, drawn = -1, tbl = [];
-  var inView = false, shown = false, hover = false, focus = false, stopped = false, drag = null, moved = false;
-  function base(){ return (window.innerWidth < 761 ? 22 : 30) * (REDUCE ? .5 : 1); }   /* 1秒に進む px */
-  function lenAt(x){   /* 糸の、横の位置 x までの長さ */
-    if (!tbl.length) return 0; if (x <= tbl[0][0]) return 0;
-    for (var i = 1; i < tbl.length; i++) if (tbl[i][0] >= x){ var A = tbl[i - 1], B = tbl[i]; return A[1] + (B[1] - A[1]) * (x - A[0]) / Math.max(1e-6, B[0] - A[0]); }
-    return L;
+  var set = sec.querySelector('.flow-set'), items = [].slice.call(set.querySelectorAll('.fl'));
+  items.forEach(function(li, k){ li.style.setProperty('--dd', (k % 4) * .14 + 's'); li._fy = .35 + Math.random() * .3; });
+  var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'flow-ito'); svg.setAttribute('aria-hidden', 'true'); set.insertBefore(svg, set.firstChild);
+  var small = matchMedia('(max-width:760px)'), paths = [], shown = false;
+  function pts(list){
+    var b = set.getBoundingClientRect();
+    return list.map(function(li){ var r = li.querySelector('.fl-f').getBoundingClientRect(); return [r.left - b.left + r.width / 2, r.top - b.top + r.height * li._fy]; });
+  }
+  function curve(P){
+    var d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+    for (var i = 0; i < P.length - 1; i++){
+      var p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+      d += 'C' + [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]].map(function(v){ return v.toFixed(1); }).join(' ');
+    }
+    return d;
   }
   function measure(){
-    setW = Math.max(1, items[n].offsetLeft - items[0].offsetLeft);
-    var W = track.scrollWidth, H = track.offsetHeight;
-    var pts = items.map(function(li, k){ var m = imgs[k]; return [li.offsetLeft + m.offsetLeft + m.offsetWidth / 2, li.offsetTop + m.offsetTop + m.offsetHeight * fy[k % n]]; });
-    pts.unshift([pts[n - 1][0] - setW, pts[n - 1][1]]);
-    pts.push([pts[1][0] + 2 * setW, pts[1][1]]);
-    var d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
-    for (var i = 1; i < pts.length; i++){
-      var p = pts[i - 1], q = pts[i], dx = (q[0] - p[0]) * .5;
-      d += ' C' + (p[0] + dx).toFixed(1) + ',' + p[1].toFixed(1) + ' ' + (q[0] - dx).toFixed(1) + ',' + q[1].toFixed(1) + ' ' + q[0].toFixed(1) + ',' + q[1].toFixed(1);
-    }
-    path.setAttribute('d', d);
-    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.style.width = W + 'px'; svg.style.height = H + 'px';
-    L = path.getTotalLength(); tbl = [];
-    for (var j = 0, N = Math.max(200, Math.round(L / 16)); j <= N; j++){ var pt = path.getPointAtLength(L * j / N); tbl.push([pt.x, L * j / N]); }
-    path.style.strokeDasharray = L.toFixed(1) + ' ' + (L + 20).toFixed(1);
-    path.style.strokeDashoffset = (drawn < 0 ? L : L - drawn).toFixed(1);
-    o = ((o % setW) + setW) % setW; place();
-  }
-  function place(){ track.style.transform = 'translate3d(' + (-o).toFixed(2) + 'px,0,0)'; }
-  function tick(now){
-    raf = 0;
-    var dt = last && now ? Math.min(64, now - last) / 1000 : 1 / 60; last = now || 0;
-    var want = (stopped || hover || focus || !shown) ? 0 : base();
-    if (!drag){ spd += (want - spd) * (1 - Math.exp(-dt / .5)); if (Math.abs(spd - want) < .05) spd = want; o += spd * dt; }
-    o = ((o % setW) + setW) % setW; place();
-    if (drawn >= 0 && drawn < L){   /* 糸は、画面に入ったとき左から通っていく */
-      drawn = Math.min(L, drawn + (REDUCE ? 420 : 900) * dt);
-      path.style.strokeDashoffset = (L - drawn).toFixed(1);
-    }
-    if (inView && (spd || want || drag || (drawn >= 0 && drawn < L))) raf = requestAnimationFrame(tick); else last = 0;
-  }
-  function kick(){ if (!raf && inView) raf = requestAnimationFrame(tick); }
-  function reveal(){
-    if (shown) return; shown = true;
-    var vw = view.clientWidth, k = 0;
-    imgs.forEach(function(m, i){
-      var x = items[i].offsetLeft - o;
-      if (x < vw && x + m.offsetWidth > 0){ m.style.setProperty('--dd', (k++ * .18) + 's'); if (window.digIn) window.digIn(m); else m.classList.add('is-in', 'is-done'); }
-      else m.classList.add('is-in', 'is-done');
+    var W = set.clientWidth, H = set.offsetHeight;
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var groups = small.matches ? [items] : [items.slice(0, 4), items.slice(4)];
+    while (paths.length < groups.length){ var p = document.createElementNS(NS, 'path'); svg.appendChild(p); paths.push(p); }
+    paths.forEach(function(p, i){
+      var g = groups[i]; if (!g){ p.setAttribute('d', ''); return; }
+      var P = pts(g);
+      if (!small.matches){ P.unshift([-24, P[0][1] + 24]); P.push([W + 24, P[P.length - 1][1] - 24]); }
+      p.setAttribute('d', curve(P));
+      var L = p.getTotalLength ? p.getTotalLength() : 0;
+      p.style.strokeDasharray = L + ' ' + L;
+      if (!shown){ p.style.transition = 'none'; p.style.strokeDashoffset = L; }
     });
-    drawn = lenAt(o); kick();
   }
-  if ('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){
-      var e = es[0]; inView = e.isIntersecting;
-      if (inView && e.intersectionRatio > .2) reveal();
-      if (inView) kick();
-    }, { threshold:[0, .2, .4] }).observe(view);
-    new IntersectionObserver(function(es){
-      if (es[0].isIntersecting) imgs.forEach(function(m){ m.loading = 'eager'; });
-    }, { rootMargin:'1200px 0px' }).observe(view);
-  } else { inView = true; reveal(); }
-  document.addEventListener('visibilitychange', function(){ if (document.hidden){ cancelAnimationFrame(raf); raf = 0; last = 0; } else kick(); });
-  /* マウスを載せると、静かに止まる */
-  view.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse'){ hover = true; kick(); } });
-  view.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse'){ hover = false; kick(); } });
-  /* 指やマウスで送る（縦のスクロールはそのまま） */
-  view.addEventListener('pointerdown', function(e){
-    if (e.button) return;
-    drag = { x:e.clientX, o:o, t:performance.now(), v:0, id:e.pointerId, on:false }; moved = false;
-  });
-  view.addEventListener('pointermove', function(e){
-    if (!drag || e.pointerId !== drag.id) return;
-    var dx = e.clientX - drag.x;
-    if (!drag.on){ if (Math.abs(dx) < 6) return; drag.on = true; moved = true; try { view.setPointerCapture(e.pointerId); } catch(_){} }
-    var now = performance.now(), no = drag.o - dx, dtm = Math.max(1, now - drag.t);
-    drag.v = drag.v * .6 + ((no - o) / dtm * 1000) * .4; drag.t = now;
-    o = no; o = ((o % setW) + setW) % setW; drag.o = o + dx; place(); kick();
-  });
-  function end(e){
-    if (!drag || (e && e.pointerId !== drag.id)) return;
-    if (drag.on) spd = Math.max(-1100, Math.min(1100, drag.v));
-    drag = null; kick();
+  function draw(){
+    shown = true;
+    paths.forEach(function(p, i){ p.style.transition = 'stroke-dashoffset ' + (REDUCE ? 3.8 : 2.6) + 's cubic-bezier(.45,0,.2,1) ' + (i * .5) + 's'; p.style.strokeDashoffset = 0; });
   }
-  view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
-  view.addEventListener('click', function(e){ if (moved){ e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-  /* キーで選んだ写真は、画面の左寄りまで送って止める */
-  view.addEventListener('focusin', function(e){
-    var li = e.target.closest ? e.target.closest('.fl') : null; if (!li) return;
-    focus = true; view.scrollLeft = 0;
-    var px = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-    o = ((li.offsetLeft - px) % setW + setW) % setW; spd = 0; place(); kick();
-  });
-  view.addEventListener('focusout', function(){ focus = false; kick(); });
-  view.addEventListener('scroll', function(){ if (view.scrollLeft) view.scrollLeft = 0; });
-  stopB.addEventListener('click', function(){
-    stopped = !stopped;
-    stopB.textContent = stopped ? '▶' : '❚❚';
-    stopB.setAttribute('aria-pressed', stopped ? 'true' : 'false');
-    stopB.setAttribute('aria-label', stopped ? '作品の流れを再開する' : '作品の流れを止める');
-    kick();
-  });
-  window.addEventListener('sh:layout', measure);
   measure();
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ io.disconnect(); requestAnimationFrame(function(){ requestAnimationFrame(draw); }); } }, { threshold:.18 });
+    io.observe(set);
+  } else draw();
+  window.addEventListener('sh:layout', measure);
+  if (small.addEventListener) small.addEventListener('change', measure);
 })();
 
 /* ── 〈いと〉：問いの「？」から一本の糸が出て、作品のうしろを縫い、最後の「〈いと〉」に届く。
@@ -2135,7 +2200,7 @@ window.digIn = function(m){
 (function(){
   var small = matchMedia('(max-width:760px)');
   function grab(q, s){ return [].slice.call(document.querySelectorAll(q)).map(function(e){ return { e:e, s:s }; }); }
-  var L = grab('.duo:not(.rev)>.big,#r5>.fig,.pp-cards>a:first-child', -1).concat(grab('.duo.rev>.big,#r8>.fig,.pp-cards>a:nth-child(2)', 1));
+  var L = grab('.xl-r>.xl,#r5>.fig,.pp-cards>a:first-child', -1).concat(grab('.duo.rev>.big,#r8>.fig,.pp-cards>a:nth-child(2)', 1));
   var raf = 0;
   function upd(){
     raf = 0;
