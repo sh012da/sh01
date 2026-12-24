@@ -88,6 +88,8 @@ body.menu-open{overflow:hidden}
 .more[target="_blank"]::after,.btn[target="_blank"]::after{content:"↗"}
 #qzAgain::after{content:"↺"}
 .cap{display:block;margin-top:12px;font-size:13px;line-height:1.8;letter-spacing:.06em;color:var(--mute);word-break:keep-all}
+/* 絵の題は長いものもあるので、はみ出すときだけ折り返す（手直し5） */
+.plates .cap{text-wrap:pretty;overflow-wrap:anywhere}
 .cap b{font-weight:400;color:var(--fg);margin-right:12px}
 a:hover>.cap b,a:hover .cap b{color:var(--sand)}
 
@@ -206,14 +208,36 @@ a:hover>.cap b,a:hover .cap b{color:var(--sand)}
 .st-more summary::after{content:"+";font-size:19px}
 .st-more summary:hover::after{transform:none}
 .st-more[open] summary::after{content:"−"}
-.st-body{margin-top:28px}
-.st-body p{font-size:15px;line-height:2.2;color:var(--mute)}
-.st-body p+p{margin-top:1.2em}
+/* 開いたステートメント（公開後の手直し6）：雑誌の見開きのように。
+   三段は最初の一文を明るく大きく、続きを小さく。段は糸が降りるように少しずつ右へ。言葉は変えない */
+.st-body{margin-top:clamp(40px,4vw,60px)}
+.st-body p{max-width:31rem;font-size:15px;line-height:2.2;color:var(--mute);text-wrap:pretty;text-shadow:0 0 1px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg),0 0 10px var(--bg)}
+@supports (word-break:auto-phrase){.st-body p,.terms dd{word-break:auto-phrase}}
+.st-body p+p{margin-top:2.9em}
+.st-body p:nth-child(2){margin-left:clamp(16px,3.4vw,60px)}
+.st-body p:nth-child(3){margin-left:clamp(32px,6.8vw,120px)}
+.st-body .k{display:block;margin-bottom:.85em;font-size:clamp(17.5px,1.42vw,21px);font-weight:300;line-height:1.95;letter-spacing:.06em;color:var(--fg);word-break:keep-all;overflow-wrap:anywhere}
 .st-body em{font-style:normal;color:var(--sand)}
-.terms{margin-top:30px}
-.terms>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px;padding:12px 0}
-.terms dt{font-size:16px;letter-spacing:.08em;color:var(--fg);white-space:nowrap}
-.terms dd{font-size:14px;line-height:2;color:var(--mute)}
+.st-more[open] .st-body>p{animation:stIn 1.3s var(--ease) both}
+.st-more[open] .st-body>p:nth-child(2){animation-delay:.16s}
+.st-more[open] .st-body>p:nth-child(3){animation-delay:.32s}
+@keyframes stIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* 制作のことば：表にせず、大きな字を高さをずらして幅いっぱいに */
+.terms{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:clamp(40px,5vw,72px) clamp(28px,4vw,64px);margin-top:clamp(72px,8vw,140px)}
+.js .terms{display:none}
+.js .st-open .terms{display:flex}
+.tm{flex:0 1 28%;min-width:0}
+.tm:nth-child(2){flex-basis:29%;margin-top:clamp(44px,7.5vw,128px)}
+.tm:nth-child(3){flex-basis:34%;margin-top:clamp(14px,2.4vw,40px)}
+.terms dt{font-size:clamp(42px,5.2vw,88px);font-weight:200;line-height:1.28;letter-spacing:.02em;color:var(--fg);word-break:keep-all;font-feature-settings:"palt" 1}
+.terms dt .br{color:var(--sand);font-weight:200}
+.terms dd{max-width:23em;margin-top:clamp(16px,1.6vw,26px);padding-left:.15em;font-size:14.5px;line-height:2.1;letter-spacing:.05em;color:var(--mute);text-wrap:pretty;text-shadow:0 0 1px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg)}
+/* 大きな字は上から下へ現れ、説明はそのあと */
+.js .tm dt{clip-path:inset(-12% -6% 100% -6%);transition:clip-path 1.5s var(--wipe) calc(var(--dd,0s) + .1s)}
+.js .tm.is-in dt{clip-path:inset(-12% -6% -12% -6%)}
+.js .tm dd{opacity:0;transition:opacity 1.2s ease calc(var(--dd,0s) + .75s)}
+.js .tm.is-in dd{opacity:1}
+.tm:nth-child(2){--dd:.18s}.tm:nth-child(3){--dd:.36s}
 .st-foot{position:relative;margin-top:clamp(70px,8vw,120px)}
 
 /* ── ページに紛れた擬態 ── */
@@ -792,6 +816,11 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
    RESPONSIVE
 ════════════════════════════════════════ */
 @media (max-width:1100px){
+  /* 制作のことば：三つ並べると説明が細くなる幅では、二つと一つに */
+  .terms{flex-wrap:wrap}
+  .tm{flex-basis:46%}
+  .tm:nth-child(2){flex-basis:44%}
+  .tm:nth-child(3){flex-basis:58%;margin-left:16%;margin-top:0}
   .nav-links{gap:18px;letter-spacing:.14em}
   .exc li:nth-child(odd){--w:56%}
   .exc li:nth-child(even){--w:38%;--y:clamp(50px,7vw,80px)}
@@ -821,7 +850,12 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
   .st-q,.wk-top .hang,.ct .hang{grid-column:1;justify-self:end}
   .st-txt,.idx,.ct-txt{grid-column:1;grid-row:2;margin-top:clamp(44px,9vw,64px)}
   .st-txt{max-width:none}
-  .terms>div{grid-template-columns:minmax(0,1fr);gap:4px}
+  .st-body p:nth-child(2){margin-left:14px}
+  .st-body p:nth-child(3){margin-left:28px}
+  .terms{flex-direction:column;gap:56px}
+  .tm,.tm:nth-child(2),.tm:nth-child(3){flex-basis:auto;margin-top:0}
+  .tm:nth-child(2){margin-left:18%}
+  .tm:nth-child(3){margin-left:6%}
   .r-foot,.duo,.duo.rev,.pair,.pair.rev,.ab,.nw{grid-template-columns:minmax(0,1fr)}
   .duo.rev>.big,.duo.rev>.side{grid-column:1;grid-row:auto}
   .duo .side{order:2}
@@ -876,7 +910,11 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
   html:not(.fm).dig-ok .sc.first.is-on{transition-duration:2.4s}
   html:not(.fm).js .sp .c{transition-duration:1.3s,1.8s}
   html:not(.fm) .nav-sec span{transition-duration:1.1s,.9s}
+  html:not(.fm) .st-more[open] .st-body>p{animation-name:stInS;animation-duration:2s}
+  html:not(.fm).js .tm dt{transition-duration:2.2s}
+  html:not(.fm).js .tm dd{transition-duration:1.8s}
 }
+@keyframes stInS{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1044,18 +1082,19 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
         <details class="st-more">
           <summary>ステートメントを読む</summary>
           <div class="st-body">
-            <p>私は事物の存在に纏わるあらゆる傾向を、〈単位世界（＝洞窟）〉を構成する最小の事物（＝いと）と捉え、<span class="nb">制作しています。</span>〈いと〉とは、〈物語〉のそれ以上細分化できない<span class="nb">要素です。</span></p>
-            <p>私にとっての〈いと〉は、自分が生まれ育った<em>“左美都（さみず、現在の長野県長野市信更町三水）”</em>という地域です。その土地に深く根ざした記憶（歴史）や地質、感覚と向き合うことで、この〈洞窟〉の根源を<span class="nb">探ろうとしています。</span></p>
-            <p>制作の出発点は、油彩による描画です。描画の過程（＝脱領土化）を通して〈いと〉が見いだされ、さまざまな手法による解釈・再読（＝再領土化）が始まります。表現は絵画にとどまらず、映像、立体、インスタレーションといった多層的な形式へと展開し、<span class="nb">複合していきます。</span></p>
+            <p><span class="k">私は<wbr>事物の<wbr>存在に<wbr>纏わる<wbr>あらゆる<wbr>傾向を、<wbr>〈単位世界（＝洞窟）〉を<wbr>構成する<wbr>最小の<wbr>事物（＝いと）と<wbr>捉え、<wbr>制作しています。</span>〈いと〉とは、〈物語〉のそれ以上細分化できない<span class="nb">要素です。</span></p>
+            <p><span class="k">私にとっての<wbr>〈いと〉は、<wbr>自分が<wbr>生まれ育った<wbr><em>“左美都（さみず、<wbr>現在の<wbr>長野県長野市<wbr>信更町三水）”</em>という<wbr>地域です。</span>その土地に深く根ざした<span class="nb">記憶（歴史）</span>や地質、感覚と向き合うことで、この〈洞窟〉の根源を<span class="nb">探ろうとしています。</span></p>
+            <p><span class="k">制作の<wbr>出発点は、<wbr>油彩による<wbr>描画です。</span>描画の過程<span class="nb">（＝脱領土化）</span>を通して〈いと〉が見いだされ、さまざまな<span class="nb">手法による</span>解釈・再読<span class="nb">（＝再領土化）</span>が始まります。表現は絵画にとどまらず、映像、立体、<span class="nb">インスタレーションといった</span>多層的な形式へと展開し、<span class="nb">複合していきます。</span></p>
           </div>
-          <dl class="terms">
-            <div><dt>〈いと〉</dt><dd>物語のそれ以上細分化できない、<span class="nb">最小の要素。</span>津田にとっての〈いと〉のひとつは<span class="nb">「左美都」である。</span></dd></div>
-            <div><dt>洞窟</dt><dd>断片ともつれから成る世界の、個別のひとつ。世界を単一ではなく、並存する<span class="nb">場として捉える。</span></dd></div>
-            <div><dt>（脱／再）領土化</dt><dd>描画の過程で形や意味を解体し、見いだされた〈いと〉を、絵画・映像・立体・空間へと<span class="nb">再編成していく運動。</span></dd></div>
-          </dl>
         </details>
       </div>
     </div>
+    <!-- 制作のことば：ステートメントを開いたときだけ。問いの下に、幅いっぱいに大きく -->
+    <dl class="terms" id="stTerms" aria-label="制作のことば">
+      <div class="tm rv"><dt><span class="br">〈</span>いと<span class="br">〉</span></dt><dd>物語のそれ以上細分化できない、<span class="nb">最小の要素。</span>津田にとっての〈いと〉のひとつは<span class="nb">「左美都」である。</span></dd></div>
+      <div class="tm rv"><dt>洞窟</dt><dd>断片ともつれから成る世界の、個別のひとつ。世界を単一ではなく、並存する<span class="nb">場として捉える。</span></dd></div>
+      <div class="tm rv"><dt><span class="br">（</span>脱<span class="br">／</span>再<span class="br">）</span><wbr>領土化</dt><dd>描画の過程で形や意味を解体し、見いだされた〈いと〉を、絵画・映像・立体・空間へと<span class="nb">再編成していく運動。</span></dd></div>
+    </dl>
     <div class="st-foot">
       <button class="mimic pebble" id="mimic1" aria-label="小石" aria-expanded="false" aria-controls="plate1"></button>
       <div class="plate" id="plate1" role="note">
@@ -1646,20 +1685,22 @@ window.digIn = function(m){
   window.addEventListener('load', function(){ load(S[1 % S.length]); });
 })();
 
-/* ── 開くたびに選び直す写真（2026-12-24 公開後の手直し4）：八つの入口、部屋、展示、企画提案。
-      どれも縮小しただけで、加工はしていない。絵は切らない（枠の中にそのままの形で置く）。
-      上の大きな写真にいま出ているものは避ける。p／pm は、枠いっぱいに入れるときの中心（パソコン／スマホ） ── */
+/* ── 開くたびに選び直す写真（2026-12-24 公開後の手直し5）：名前の下の帯から下の、すべての写真。
+      それぞれの種類（系）の中の、サイトにあるほかの写真から選ぶ。どれも縮小しただけで加工はしていない。
+      絵は切らない（そのままの形で置く）。上の大きな写真にいま出ているもの、すでにこのページで選んだものは避ける。
+      p／pm は、枠いっぱいに入れるときの中心（パソコン／スマホ） ── */
 (function(){
   function rnd(a){ return a[Math.floor(Math.random() * a.length)]; }
   function mix(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var base = function(u){ return (u || '').split('/').pop(); }, inHero = {}, used = {};
   [].forEach.call(document.querySelectorAll('.hero .sc img'), function(m){ inHero[base(m.getAttribute('data-src') || m.getAttribute('src'))] = 1; });
-  /* 上の大きな写真と、すでにこのページで選んだ写真は避ける（同じ写真が二度出ないように） */
-  [].forEach.call(document.querySelectorAll('#qz img'), function(m){ used[base(m.getAttribute('src'))] = 1; });
   function seen(e){ return inHero[base(e.src)] || used[base(e.src)] || (e.big && (inHero[base(e.big)] || used[base(e.big)])); }
   function free(c){ var ok = c.filter(function(e){ return !seen(e); }); return ok.length ? ok : c; }
-  function pick(c){ var e = rnd(free(c)); used[base(e.src)] = 1; if (e.big) used[base(e.big)] = 1; return e; }
+  function take(e){ used[base(e.src)] = 1; if (e.big) used[base(e.big)] = 1; return e; }
+  function pick(c){ return take(rnd(free(c))); }
   function E(src, w, h, alt, o){ var e = { src:src, w:w, h:h, alt:alt }; for (var k in o || {}) e[k] = o[k]; return e; }
+  /* 大きく出すところでは、大きい版を srcset で */
+  function large(e){ return e.big ? E(e.big, e.bw, e.bh, e.alt, { set:e.src + ' ' + e.w + 'w, ' + e.big + ' ' + e.bw + 'w', p:e.p, pm:e.pm }) : e; }
   function put(m, e, sizes){
     if (!m || !e) return;
     m.removeAttribute('srcset'); m.removeAttribute('sizes');
@@ -1668,128 +1709,216 @@ window.digIn = function(m){
     if (e.p) m.style.setProperty('--p', e.p); else m.style.removeProperty('--p');
     if (e.pm) m.style.setProperty('--pm', e.pm); else m.style.removeProperty('--pm');
   }
-  var N = 'images/next/', K = 'images/exhi-koumi2026/';
-  function sm(f, w, h){ return N + 'sm/' + f + ' 1200w, ' + N + f + ' ' + w + 'w'; }
+  var N = 'images/next/', K = 'images/exhi-koumi2026/', H = 'pp/images/img-263/hodoku/', J = 'pp/images/img-263/kujuku/';
+  function sm(f, w){ return N + 'sm/' + f + ' 1200w, ' + N + f + ' ' + w + 'w'; }
+  /* 大と小の二つの版がある写真（小は帯に、大は画面いっぱいに） */
+  function two(f, w, h, alt, o){ o = o || {}; o.big = N + f; o.bw = w; o.bh = h; return E(N + 'sm/' + f, 1200, Math.round(h * 1200 / w), alt, o); }
 
-  /* 絵（年と題）：描画の入口と、描画の部屋で使う */
-  var PAINT = [
-    E(N + 'ent-mori.jpg', 1400, 1031, '白・緑・紺の鋭い筆致が重なりあう、横長の油彩《森》', { t:'《森》', y:2025 }),
-    E(N + 'cv-hayashi.jpg', 1800, 1357, '青・緑・赤の筆致が縦に流れる、二枚組の油彩《林(3)》', { t:'《林(3)》', y:2025, set:sm('cv-hayashi.jpg', 1800) }),
-    E(N + 'win-sanmyaku.jpg', 1800, 1200, '舞台に立てられた、高さ5メートルの油彩《山脈》', { t:'《山脈》', y:2024, set:sm('win-sanmyaku.jpg', 1800), room:1 }),
-    E(N + 'fl-sekijun.jpg', 952, 1400, '白い地に、赤と青の細い筆致が立ちのぼる縦長の油彩《石筍》', { t:'《石筍》', y:2023 }),
-    E(N + 'fl-suzuran.jpg', 1125, 1400, '白く柔らかな形を、青と赤の線が縁どる縦長の油彩《スズラン》', { t:'《スズラン》', y:2022 }),
-    E(N + 'fl-yuyake.jpg', 1106, 1400, '赤・橙・黄の帯と青緑の筆致が横に重なる、縦長の油彩《夕焼け》', { t:'《夕焼け》', y:2021 })
+  /* ── 絵画：絵画の系のページにある、すべての絵（長い辺 1000px の縮小コピー） ── */
+  var SER = { forest:['森系','works-forest'], cave:['洞窟系','works-cave'], variant:['異体系','works-variant'], abstract:['抽象系','works-abstract'], blackera:['黒の時代系','works-black_era'], '40273':['40273系','works-40273'], drawing:['素描系','works-drawing'], refugees:['難民系','works-refugees'], scars:['傷系','works-scars'], tinysoldier:['少年兵系','works-tiny_soldier'], specimenart:['標本美術','works-specimen_art'] };
+  var PT = [["forest-01",1000,754,"林(3)"],["forest-02",1000,736,"森"],["forest-03",1000,777,"森（川久保沢）"],["forest-04",821,1000,"森"],["forest-05",810,1000,"無題"],["forest-06",795,1000,"山の中"],["forest-07",1000,826,"林(2)"],["forest-08",986,1000,"森（の息吹）(2)"],["forest-09",1000,815,"森（の息吹）"],["forest-10",806,1000,"林(2)"],["forest-11",1000,797,"林"],["forest-12",765,1000,"うねり"],["cave-01",1000,999,"明るい洞窟(3)"],["cave-02",1000,995,"明るい洞窟(2)"],["cave-03",1000,782,"山脈"],["cave-04",1000,407,"左美都"],["cave-05",669,1000,"+覚知ka"],["cave-06",1000,802,"朝焼け"],["cave-07",790,1000,"夕焼け"],["cave-08",990,1000,"水平線"],["cave-09",1000,993,"明るい洞窟"],["cave-10",741,1000,"Vol'e（ヴォー’レ）"],["cave-11",776,1000,"ritornello_of_bright_cave"],["cave-12",1000,780,"Untitled"],["cave-13",785,1000,"門"],["cave-14",1000,825,"into_cave"],["cave-15",1000,653,"滝"],["variant-01",776,1000,"スイコ(2)"],["variant-02",680,1000,"石筍"],["variant-03",668,1000,"スイコ"],["variant-04",585,1000,"イワカガミ"],["variant-05",602,1000,"アケビ"],["variant-06",804,1000,"スズラン"],["variant-07",765,1000,"リリス胸部"],["variant-08",766,1000,"リリス腰部"],["variant-09",767,1000,"リリス臀部"],["variant-10",807,1000,"上に溶ける"],["variant-11",1000,426,"Náströnd"],["abstract-01",706,1000,"flow"],["abstract-02",1000,771,"赤い空と吹く風"],["abstract-03",996,1000,"砂漠の山"],["abstract-04",1000,782,"無題"],["abstract-05",771,1000,"無題"],["abstract-06",1000,783,"mountains between us"],["abstract-07",1000,836,"どんど焼き"],["abstract-08",1000,815,"Dregs（澱）"],["abstract-09",1000,811,"tHE n0iSe Of ThE PriMItⅣe sEA"],["abstract-10",758,1000,"Damage Dealer"],["abstract-11",1000,845,"3.13【a cAstLe】"],["abstract-12",750,1000,"Still-Life♪"],["abstract-13",762,1000,"Cell-Graphics [catastrophe] - II"],["blackera-01",666,1000,"早春圖-改"],["blackera-02",1000,713,"くにうみ"],["blackera-03",1000,777,"常世の国 - 浦島太郎 -"],["blackera-04",1000,798,"岩戸隠れ"],["blackera-05",1000,836,"before clouds are captured"],["blackera-06",1000,696,"乙姫"],["blackera-07",709,1000,"baby(dragon)"],["40273-01",1000,986,"セプテンバーLODGE！2014"],["40273-02",1000,736,"風力発電所のイマージュ(銚子)"],["40273-03",1000,741,"landscape(Hiraizumi)"],["40273-04",727,1000,"a_girl"],["40273-05",663,1000,"影と遊ぶ"],["40273-06",783,1000,"品川駅前"],["40273-07",775,1000,"ビーチにて"],["40273-08",1000,793,"室内のイマージュ(2)"],["40273-09",1000,798,"室内のイマージュ"],["40273-10",1000,735,"風力発電所のイマージュ(銚子)(2)"],["40273-11",1000,732,"風力発電所のイマージュ(銚子)(3)"],["40273-12",1000,735,"風力発電所のイマージュ(銚子)(4)"],["40273-13",1000,726,"風力発電所のイマージュ(銚子)(5)"],["40273-14",1000,727,"風力発電所のイマージュ(銚子)(6)"],["40273-15",1000,730,"風力発電所のイマージュ(銚子)(7)"],["40273-16",1000,729,"風力発電所のイマージュ(銚子)(8)"],["40273-17",1000,732,"風力発電所のイマージュ(銚子)(9)"],["40273-18",727,1000,"【a_girl】(2)"],["40273-19",700,1000,"【a_girl】(3)"],["40273-20",700,1000,"【a_girl】(4)"],["drawing-01",1000,858,"岩間 20230317"],["drawing-02",1000,691,"風景のアレンジメント（山）"],["drawing-03",727,1000,"Extracapsular Cataract Extraction"],["drawing-04",726,1000,"img022"],["drawing-05",876,1000,"IMG_7569"],["drawing-06",1000,823,"あじのひらき"],["drawing-07",1000,814,"冷麺"],["drawing-08",1000,675,"tHe LakE"],["drawing-09",1000,685,"a thread"],["drawing-10",1000,858,"Cell-Graphics [apocalypse] - III"],["drawing-11",1000,802,"岩間 20230206"],["drawing-12",1000,799,"岩間 20230820"],["drawing-13",1000,799,"波間 20230522"],["drawing-14",1000,802,"アマデウス 20230208"],["drawing-15",802,1000,"IMG-0132"],["drawing-16",1000,802,"IMG-0138"],["drawing-17",802,1000,"IMG-0143"],["drawing-18",1000,799,"IMG-0165"],["drawing-19",704,1000,"img089"],["refugees-01",717,1000,"マリーエレン"],["refugees-02",1000,793,"「ぜんぶかみさまにいいつけてやるんだから」"],["refugees-03",1000,778,"飢餓(3)"],["refugees-04",1000,834,"飢餓(2)"],["refugees-05",1000,806,"1／1057000000"],["refugees-06",1000,736,"Phone"],["refugees-07",1000,733,"ポリオ予防接種"],["refugees-08",720,1000,"ムハマード（9歳）"],["refugees-09",1000,789,"おんぶ"],["refugees-10",1000,814,"今、シリア"],["scars-01",1000,799,"ガザ"],["scars-02",1000,772,"怪我をした少年"],["scars-03",1000,767,"イラクの子ども (2003)"],["scars-04",1000,781,"トルコへ向かうシリア難民の少女"],["scars-05",1000,778,"シリア難民の少女 (2015)"],["scars-06",1000,778,"傷(7)"],["scars-07",1000,778,"傷(8)"],["scars-08",1000,780,"傷(11)"],["scars-09",1000,772,"傷(5) (イスラエルの少女)"],["scars-10",1000,783,"黒人妊婦 [コナーさん]"],["scars-11",1000,769,"傷(4)"],["scars-12",1000,772,"傷(6)"],["scars-13",1000,779,"傷(9) (Shafiq)"],["scars-14",1000,778,"傷(10)"],["scars-15",1000,766,"傷"],["scars-16",1000,772,"傷(2)"],["scars-17",1000,776,"傷(3) (Andrew, 23)"],["scars-18",1000,818,"視線(2)[ティラナ (アルバニア共和国)]"],["scars-19",1000,805,"さけび"],["scars-20",1000,617,"視線（イラク）"],["scars-21",831,1000,"Acid Attack Victim (2)"],["scars-22",831,1000,"Acid Attack Victim (3)"],["scars-23",823,1000,"Acid Attack Victim (4)"],["scars-24",831,1000,"Acid Attack Victim (5)"],["scars-25",828,1000,"Acid Attack Victim (6)"],["scars-26",1000,807,"Acid Attack Victim [Sonali Mukherjee]"],["tinysoldier-01",810,1000,"少年兵(12)（アフリカ）"],["tinysoldier-02",1000,717,"少年兵(11)（アフリカ）"],["tinysoldier-03",1000,793,"少年兵(10)（ソマリア）"],["tinysoldier-04",820,1000,"少年兵(9)（ソマリア）"],["tinysoldier-05",808,1000,"少年兵(8)（シリア）"],["tinysoldier-06",1000,803,"少年兵(7)（シリア）"],["tinysoldier-07",805,1000,"少年兵(6)（シリア）"],["tinysoldier-08",812,1000,"少年兵(5)（FSA）"],["tinysoldier-09",1000,789,"少年兵(4)（ソマリア）"],["tinysoldier-10",798,1000,"買い物（少年兵(3)）"],["tinysoldier-11",1000,804,"少年兵(2)（アフリカ）"],["tinysoldier-12",790,1000,"少年兵（アフリカ）"],["specimenart-01",1000,675,"子猫(16)"],["specimenart-02",1000,682,"子猫(2)"],["specimenart-03",953,1000,"子猫(4)（スコティッシュフォールド）"],["specimenart-04",1000,661,"子猫(14)"],["specimenart-05",1000,664,"子猫(15)（マンチカン）"],["specimenart-06",1000,680,"子猫"],["specimenart-07",677,1000,"アラスカンマラミュート"],["specimenart-08",1000,685,"キャバリア・キングチャールズ・スパニエル"],["specimenart-09",682,1000,"ジャーマン・シェパード・ドッグ"],["specimenart-10",672,1000,"ブルドッグ"],["specimenart-11",826,1000,"シジュウカラ"],["specimenart-12",1000,680,"シメ"],["specimenart-13",676,1000,"鷲"],["specimenart-14",1000,681,"アカギツネ"],["specimenart-15",1000,679,"インドゾウ"],["specimenart-16",1000,680,"ニホンカモシカ(Capricornis crispus)"],["specimenart-17",1000,682,"リカオン"],["specimenart-18",1000,589,"レッサーパンダ(3)"],["specimenart-19",804,1000,"クーズー(Tragelaphus strepsiceros)(2)"],["specimenart-20",1000,681,"アフリカゾウ"],["specimenart-21",1000,701,"カバ(2)"],["specimenart-22",1000,662,"キタオットセイ"],["specimenart-23",677,1000,"キリン(2)"],["specimenart-24",670,1000,"クーズー(Tragelaphus strepsiceros)"],["specimenart-25",1000,666,"クマ"],["specimenart-26",1000,795,"サイ"],["specimenart-27",1000,669,"シマウマの親子"],["specimenart-28",624,1000,"チンパンジー"],["specimenart-29",1000,680,"ニホンリス"],["specimenart-30",1000,657,"ホッキョクグマ(子)"],["specimenart-31",677,1000,"マンドリル"],["specimenart-32",1000,679,"レッサーパンダ"],["specimenart-33",1000,685,"海亀"],["specimenart-34",1000,676,"子パンダ"],["specimenart-35",806,1000,"子ライオン"],["specimenart-36",677,1000,"鹿"],["specimenart-37",1000,869,"兎(3)（ネザーランドドワーフ）"],["specimenart-38",1000,680,"兎"],["specimenart-39",1000,680,"豚"],["specimenart-40",1000,824,"馬"],["specimenart-41",1000,669,"羊"],["specimenart-42",1000,792,"オウゴンテングアゲハ(雌♀、前翅長68mm)"],["specimenart-43",1000,684,"キプリスモルフォ（雄♂、前翅長68mm）"],["specimenart-44",993,1000,"ニシキオオツバメガ（開翅長90mm、前翅長57mm）"],["specimenart-45",1000,920,"ルソンカラスアゲハ（♂、前翅長63mm）"],["specimenart-46",1000,677,"ヒイロツマベニチョウ（ペレン島亜種、雄♂、前翅長48mm）"],["specimenart-47",764,1000,"オオセンチコガネ"],["specimenart-48",769,1000,"オオテナガブン（タイ産、♂、体長50mm）"],["specimenart-49",671,1000,"オオルリタマムシ"],["specimenart-50",671,1000,"カブトムシ"],["specimenart-51",782,1000,"ニジイロクワガタ（雄♂、67mm）"],["specimenart-52",568,1000,"バイオリンムシ（ジャワ産、体長100mm）"],["specimenart-53",782,1000,"ハンミョウ（対馬産）2（雄♂、20mm）"],["specimenart-54",1000,813,"フジ（藤、夕刻）"],["specimenart-55",664,1000,"マテバシイ"],["specimenart-56",674,1000,"ヤマオダマキ"],["specimenart-57",1000,667,"ストラスブール"],["specimenart-58",1000,674,"京都(美山)"],["specimenart-59",669,1000,"札幌農学校第二農場"],["specimenart-60",1000,678,"インド(チャトルムカ寺院)"]];
+  var PAINT = PT.map(function(r){
+    var k = r[0].replace(/-\d+$/, ''), s = SER[k];
+    var t = r[3].replace(/[【】]/g, ' ').replace(/\s+/g, ' ').trim();
+    return E(N + 'pt/' + r[0] + '.jpg', r[1], r[2], '《' + t + '》（' + s[0] + '）', { t:t, ser:s[0], k:k, href:'works/' + s[1] + '.html' });
+  });
+
+  /* ── インスタレーション：部屋そのものを作品にした展示の写真 ── */
+  var KM = { cap:'<b>《二重の遠景》</b><span class="nb">2026　小海町高原美術館</span>', href:'exhibition/koumi2026/ex-koumi2026.html' };
+  var BKV = { cap:'<b>「左美都の記憶と地脈」</b><span class="nb">映像インスタレーション</span>　<span class="nb">2024　北野カルチュラルセンター</span>', href:'exhibition/ex-bunka.html' };
+  var HDK = { cap:'<b>《山を、ほどく ― 九十九の礫》</b><span class="nb">2026　わくばにかほ</span>', href:'pp/263/263-99.html' };
+  var INST = [
+    E(N + 'ent-inst.jpg', 1400, 933, 'コンクリートの柱と白い壁に掛かる油彩と、壁のモニター', KM),
+    E(N + 'sm/hero-km1.jpg', 1200, 800, 'コンクリートの柱に掛かる油彩と縦長の油彩、スタンドのモニター、奥の展示室へ続く入口', KM),
+    E(N + 'sm/hero-km2.jpg', 1200, 800, '大きな窓の光が入る展示室と、コンクリートの壁のモニターに映る映像', KM),
+    E(N + 'sm/hero-km3.jpg', 1200, 800, '柱に掛かる油彩と、スタンドのモニター、奥へ続く展示室', KM),
+    E(K + 'photo-pillar-front.jpg', 1800, 1200, 'コンクリートの柱に掛かる油彩と、白い壁の縦長の油彩、奥の展示室とモニター', KM),
+    E(K + 'photo-above.jpg', 1600, 1067, '2階から見下ろした展示室。コンクリートの柱に油彩が掛かる', KM),
+    E(K + 'photo-room.jpg', 1600, 1067, '奥の小部屋。資料パネルと二つの展示ケース', KM),
+    E(K + 'photo-video-inari.jpg', 1800, 1200, '窓側の通路のコンクリート壁に掛けられたモニターに、岩肌の映像が映る', KM),
+    E(K + 'entrance-monitor.jpg', 2000, 1332, 'コンクリートの壁に掛かるモニターと、窓の光が入る通路', KM),
+    E(N + 'sm/hero-bk5.jpg', 1200, 800, '暗い部屋の壁に映る、沢と草むらの映像', BKV),
+    E(N + 'ex-bk-3f2.jpg', 1400, 933, '緑の光の暗い部屋。壁に映る二つの映像の前に、人の影', BKV),
+    E(N + 'ex-bk-3f3.jpg', 1400, 933, '青白い光の部屋で、壁に映る映像を見る人の影', BKV),
+    E(N + 'ex-bk-3f4.jpg', 1400, 933, '壁に映る映像と、その前に立つ人の影', BKV),
+    E(H + 'real-sign-1400.jpg', 1400, 933, '麻糸を幾重にも巻きつけた塊の中で、ドットの電光表示が黄色く光り、まわりの糸を赤く照らしている', { cap:HDK.cap, href:HDK.href, set:H + 'real-sign-1400.jpg 1400w, ' + H + 'real-sign-2400.jpg 2400w' })
   ];
+
+  /* ── 擬態（ミミクリ）計画：設置イメージ、手本として記録した本物、採集地（にかほ） ── */
+  function tehon(s){ return '<b>《ミミクリ》の手本</b><span class="nb">' + s + '（本物）</span>'; }
+  function saisyu(s){ return '<b>《ミミクリ》の採集地</b><span class="nb">' + s + '（にかほ）</span>'; }
   var MIMIC = [
     E(N + 'win-mimicry.jpg', 1264, 842, '海を望む草地に、漁具のロープを抱く流木がひとつ置かれた設置イメージ', { p:'52% 58%', pm:'52% 55%', cap:'<b>《ミミクリ》</b><span class="nb">計画　2026　にかほ（設置イメージ）</span>' }),
-    E(N + 'sm/hero-mimic.jpg', 1200, 800, '草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物', { big:N + 'hero-mimic.jpg', bw:1920, bh:1280, p:'50% 42%', pm:'48% 45%', cap:'<b>《ミミクリ》の手本</b><span class="nb">草むらの流木と、漁具のロープ（本物）</span>' }),
-    E(N + 'ent-mimic.jpg', 1400, 933, '砂の上に落ちた、獣の角のように枝分かれした白い流木。ミミクリの手本として記録した本物', { big:N + 'wide-mimic-antler.jpg', bw:1800, bh:1200, p:'58% 45%', pm:'60% 48%', cap:'<b>《ミミクリ》の手本</b><span class="nb">獣の角のような流木（本物）</span>' }),
-    E(N + 'fl-mimic-log.jpg', 1400, 933, '護岸の角に寄った流木の丸太。ミミクリの手本として記録した本物', { big:N + 'wide-mimic-log.jpg', bw:1800, bh:1200, p:'45% 60%', pm:'42% 58%', cap:'<b>《ミミクリ》の手本</b><span class="nb">護岸に寄った流木の丸太（本物）</span>' }),
-    E(N + 'fl-mimic-drift.jpg', 1400, 933, '波打ち際に打ち上げられた、白い流木の群れ。ミミクリの手本として記録した本物', { big:N + 'wide-mimic-drift.jpg', bw:2000, bh:1333, p:'55% 45%', pm:'52% 45%', cap:'<b>《ミミクリ》の手本</b><span class="nb">波打ち際に寄り集まった流木（本物）</span>' })
+    E(N + 'sm/hero-mimic.jpg', 1200, 800, '草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物', { big:N + 'hero-mimic.jpg', bw:1920, bh:1280, p:'50% 42%', pm:'48% 45%', cap:tehon('ロープを抱く流木') }),
+    E(N + 'ent-mimic.jpg', 1400, 933, '舗装の上に落ちている、獣の角のように枝分かれした白い流木。ミミクリの手本として記録した本物', { big:N + 'wide-mimic-antler.jpg', bw:1800, bh:1200, p:'58% 45%', pm:'60% 48%', cap:tehon('枝角の流木') }),
+    E(N + 'fl-mimic-log.jpg', 1400, 933, '護岸の角に寄った流木の丸太。ミミクリの手本として記録した本物', { big:N + 'wide-mimic-log.jpg', bw:1800, bh:1200, p:'45% 60%', pm:'42% 58%', cap:tehon('護岸に寄る丸太') }),
+    E(N + 'fl-mimic-drift.jpg', 1400, 933, '波打ち際に打ち上げられた、白い流木の群れ。ミミクリの手本として記録した本物', { big:N + 'wide-mimic-drift.jpg', bw:2000, bh:1333, p:'55% 45%', pm:'52% 45%', cap:tehon('波打ち際に寄り集まった流木') }),
+    two('mm-m03.jpg', 1920, 1280, '打ち上げられて折り重なる流木の群れ。ミミクリの手本として記録した本物', { p:'50% 50%', pm:'50% 50%', cap:tehon('流木の群れ') }),
+    two('mm-bucket.jpg', 1920, 1280, 'テトラポッドの隙間に挟まった桃色のバケツと、錆びた鉄筋。ミミクリの手本として記録した本物', { p:'45% 55%', pm:'40% 60%', cap:tehon('テトラポッドに挟まる桃色のバケツ') }),
+    two('mm-m07.jpg', 1920, 1280, '繊維が毛羽立ち、塩で白く粉を吹いた太い係留ロープ。ミミクリの手本として記録した本物', { p:'50% 50%', pm:'50% 50%', cap:tehon('毛羽立つ係留ロープ') }),
+    two('mm-m08.jpg', 1920, 1280, '白い車体に広がる、同心円状の錆の斑紋。ミミクリの手本として記録した本物', { p:'50% 55%', pm:'50% 55%', cap:tehon('白い車体に広がる斑点の錆') }),
+    two('mm-seawall.jpg', 1920, 1280, '曲面の護岸とテトラポッドの隙間に、樹脂のバケツが押し込まれている', { p:'50% 65%', pm:'45% 70%', cap:saisyu('テトラポッドと護岸の隙間') }),
+    two('mm-f01.jpg', 1920, 1280, '防波堤の足元に、流木や漁具、生活用品が同じ色に褪せて寄り集まっている', { p:'50% 60%', pm:'45% 60%', cap:saisyu('防波堤の足元') }),
+    two('mm-f03.jpg', 1920, 1280, '規則的なブロックが並ぶ岸壁と、灰色の水面', { p:'50% 50%', pm:'50% 50%', cap:saisyu('岸壁の水面') }),
+    two('mm-f04.jpg', 1920, 1280, '港町の車庫に置かれた、錆の斑紋に覆われた白い車', { p:'55% 60%', pm:'62% 60%', cap:saisyu('港町の車庫') }),
+    two('mm-f05.jpg', 1920, 1280, '岸壁の網置き場に、覆いをかけられた網が列になって並んでいる', { p:'60% 55%', pm:'70% 55%', cap:saisyu('岸壁の網置き場') }),
+    two('mm-f06.jpg', 1920, 1280, '船揚場に干された赤い刺網と、陸に上がった漁船', { p:'50% 60%', pm:'45% 60%', cap:saisyu('船揚場') }),
+    two('mm-f07.jpg', 1920, 1280, '船溜まりの静かな水面に映る小舟と、束ねられたロープ', { p:'50% 55%', pm:'45% 55%', cap:saisyu('船溜まり') }),
+    two('mm-f08.jpg', 1920, 1280, '背の高い草に呑まれかけた小さな祠', { p:'50% 40%', pm:'55% 40%', cap:saisyu('草に呑まれた祠') })
   ];
+
+  /* ── 陶 ── */
+  var WARE = [
+    E(K + 'photo-ware-bowls.jpg', 1600, 1067, '木の円卓に輪になって並ぶ、色とりどりの筆致の器', { set:N + 'sm/photo-ware-bowls.jpg 1200w, ' + K + 'photo-ware-bowls.jpg 1600w' }),
+    E(K + 'photo-ware-cups.jpg', 1400, 934, '木の円卓に並ぶ、筆致の色をまとった五色のカップと器'),
+    E(K + 'photo-ware-table.jpg', 1600, 1067, '館内の円卓に輪になって並ぶ、左美都焼きの器'),
+    E('images/0050.jpg', 1400, 933, '木の卓に置かれた、色とりどりの筆致の碗')
+  ];
+
+  /* ── 映像：1984年ごろの取材、という想定の映像の場面 ── */
+  var CUTS = [
+    E(K + 'loop-cut01.jpg', 1000, 750, '映像の一場面。稲荷神社の幟が立つ、木々のあいだの石段'),
+    E(K + 'loop-cut02.jpg', 1000, 750, '映像の一場面。岩壁の下に建つ、赤い小さな社'),
+    E(K + 'loop-cut03.jpg', 1000, 750, '映像の一場面。苔と草に覆われた岩肌'),
+    E(K + 'loop-cut04.jpg', 1000, 750, '映像の一場面。岩壁と木々のあいだの社')
+  ];
+
+  /* ── ライブペイント：舞台で描く ── */
   var LIVE = [
     E(N + 'band-stage.jpg', 1600, 1067, 'ピアノと歌が響く舞台。右手に、描きあげた大きな画面と脚立', { big:N + 'wide-stage.jpg', bw:1920, bh:1280, p:'62% 58%', pm:'66% 58%' }),
     E(N + 'ent-live.jpg', 1400, 933, '暗い舞台の上で脚立に乗り、巨大な画面に描く作家', { p:'45% 50%', pm:'45% 50%' }),
     E(N + 'fl-ladder.jpg', 1400, 933, '脚立に乗り、壁のように大きな画面に描く作家', { big:N + 'hero-ladder.jpg', bw:2400, bh:1600, p:'62% 45%', pm:'66% 45%' }),
+    two('lv-7834.jpg', 1600, 1067, '暗い舞台で脚立に乗り、壁のように大きな画面に描く作家', { p:'65% 45%', pm:'78% 45%' }),
+    two('lv-7683.jpg', 1600, 1067, '舞台の巨大な画面の脇で、昇降台に乗って描く作家', { p:'65% 45%', pm:'80% 50%' }),
+    two('lv-7685.jpg', 1600, 1067, '昇降台の上から、舞台いっぱいの画面に筆を入れる作家', { p:'65% 45%', pm:'82% 45%' }),
+    two('lv-7653.jpg', 1600, 1067, 'ホールの舞台の床いっぱいに広げた大きな画面に、かがみこんで描く作家', { p:'48% 45%', pm:'42% 45%' }),
+    two('lv-7645.jpg', 1600, 1067, '舞台の床に置いた二枚続きの大きな画面に、身をかがめて描く作家', { p:'62% 55%', pm:'72% 55%' }),
     E(N + 'paint-poster.jpg', 1280, 720, '舞台の床で大きな画面に描く作家', { p:'55% 60%', pm:'60% 60%', band:1 })
   ];
 
-  /* ── 八つの入口 ── */
-  var BAND = [
-    PAINT.filter(function(e){ return !e.room; }),
-    [ E('pp/images/img-263/hodoku/film-poster.jpg', 1600, 900, '《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る'),
-      E(N + 'pp-263-room.jpg', 1600, 1385, '暗い部屋の天井から麻糸が降り、赤い電光が灯る展示室'),
-      E(N + 'ent-inst.jpg', 1400, 933, 'コンクリートの柱と白い壁に掛かる油彩と、壁のモニター', { p:'45% 50%', pm:'40% 50%' }) ],
-    MIMIC,
-    [ E(K + 'photo-earbones.jpg', 1600, 1067, 'ガラスケースの黒い台に置かれた、模擬考古資料「コウミカワイルカの耳骨」', { p:'55% 50%' }),
-      E(N + 'sm/photo-excavated.jpg', 1200, 800, 'ガラスケースに並ぶ、模擬考古資料の古い器と破片', { p:'42% 50%' }),
-      E(K + 'photo-vertebra.jpg', 1050, 1400, '白い台の上に置かれた、模擬考古資料「コウミカワイルカの椎骨」'),
-      E(K + 'photo-chamber.jpg', 1050, 1400, '奥の小部屋。壁に資料パネル、手前のアクリルケースに磁土の骨') ],
-    [ E(K + 'photo-ware-cups.jpg', 1400, 934, '木の円卓に並ぶ、筆致の色をまとった五色のカップと器', { p:'55% 60%', pm:'52% 60%' }),
-      E(N + 'sm/photo-ware-bowls.jpg', 1200, 800, '木の円卓に輪になって並ぶ、色とりどりの筆致の器'),
-      E(K + 'photo-ware-table.jpg', 1600, 1067, '館内の円卓に輪になって並ぶ、左美都焼きの器', { p:'50% 55%' }) ],
-    [ E(K + 'photo-video-window.jpg', 1600, 1067, '窓側の通路壁に掛けられたモニターに、稲荷神社の参道が映る', { p:'72% 50%', pm:'78% 45%' }),
-      E(K + 'photo-video-inari.jpg', 1800, 1200, 'コンクリートの壁に掛けられたモニターに、稲荷神社の岩肌の映像が映る', { p:'55% 40%', pm:'58% 35%' }),
-      E(K + 'photo-video-samizu.jpg', 1400, 934, '油彩の右手、白い壁のモニターに左美都の取材映像が映る', { p:'40% 50%', pm:'45% 45%' }),
-      E(N + 'sm/hero-bk5.jpg', 1200, 800, '暗い部屋の壁に映る、沢と草むらの映像', { p:'52% 55%' }),
-      E(K + 'loop-cut01.jpg', 1000, 750, '映像の一場面。稲荷神社の幟が立つ、木々のあいだの石段') ],
-    LIVE,
-    [ E('images/game/screen-rpg.jpg', 600, 1298, 'RPG「左美都神話」のタイトル画面'),
-      E('images/game/screen-puzzle.jpg', 600, 1298, 'パズル「左美都村の記憶」のプレイ画面。色の実が並ぶ盤面') ]
-  ];
-  [].forEach.call(document.querySelectorAll('#band .fl'), function(li, i){ if (BAND[i]) put(li.querySelector('img'), pick(BAND[i])); });
-
-  /* ── 描画の部屋：絵を三点 ── */
-  var pl = document.querySelector('#r1 .plates');
-  if (pl){
-    var three = mix(free(PAINT)).concat(mix(PAINT.filter(seen))).slice(0, 3).sort(function(a, b){ return PAINT.indexOf(a) - PAINT.indexOf(b); });
-    [].forEach.call(pl.children, function(li, i){
-      var e = three[i]; if (!e) return;
-      li.style.setProperty('--r', (e.w / e.h).toFixed(4));
-      put(li.querySelector('img'), e);
-      li.querySelector('.cap').innerHTML = '<b>' + e.t + '</b>' + e.y;
+  /* ── 模擬考古学：問いはそのまま、写真はその問いの写真から。問いの組も八つから六つ選ぶ ── */
+  var qz = document.getElementById('qz');
+  if (qz){
+    var QA = { vertebra:{ ans:'mimic' }, nagareyama:{ ans:'real' }, excavated:{ ans:'mimic' }, mototaki:{ ans:'real' }, cut:{ ans:'mimic' }, samizu:{ ans:'both' } };
+    var DOLPHIN = '<br><a href="exhibition/koumi2026/ex-koumi2026-dolphin.html">《コウミカワイルカ》へ</a>';
+    var ALT = {
+      vertebra:[ E(K + 'photo-vertebra.jpg', 1050, 1400, '白い台の上に置かれた、イルカの脊椎骨'),
+                 E(K + 'photo-vertebra-side.jpg', 1600, 1067, '白い台の上の、イルカの脊椎骨を横から見たところ'),
+                 E(K + 'photo-earbones.jpg', 1600, 1067, '黒い台の上に並ぶ、イルカの耳の骨', { a:'つくりものの耳の骨。模擬考古資料。' + DOLPHIN }) ],
+      mototaki:[ E(J + 'mototaki.jpg', 1200, 800, '苔むした岩の下から、白い水が幾筋も湧き出す'),
+                 E(J + 'fw-k3.jpg', 1100, 733, '苔むした岩から、白い水が幾筋も流れ落ちる') ],
+      cut:CUTS,
+      samizu:[ E(K + 'photo-hayashi.jpg', 1600, 1067, '美術館の白い壁に掛かる、青と赤の筆致の油彩', { set:N + 'sm/photo-hayashi.jpg 1200w, ' + K + 'photo-hayashi.jpg 1600w' }),
+               E(N + 'ex-tk-0035.jpg', 1400, 933, '湾曲した長い壁に沿って続く横長の油彩と、奥の展示室'),
+               E(N + 'ex-tk-0007.jpg', 1400, 933, '湾曲した展示壁に沿って続く、長大な油彩'),
+               E(N + 'ex-tk-0028.jpg', 1400, 933, '湾曲した壁の先に続く、横長の油彩') ]
+    };
+    var KEYQ = { 'photo-vertebra.jpg':'vertebra', 'nagareyama.jpg':'nagareyama', 'photo-excavated.jpg':'excavated', 'mototaki.jpg':'mototaki', 'loop-cut03.jpg':'cut', 'photo-hayashi.jpg':'samizu' };
+    var MM = '<br><a href="pp/263/263-M.html">《ミミクリ》の計画へ</a>';
+    function qli(ans, img, t, a){
+      var li = document.createElement('li'); li.setAttribute('data-ans', ans);
+      li.innerHTML = '<figure><img loading="lazy" alt=""></figure><p class="qz-t">' + t + '</p><p class="qz-a">' + a + '</p>';
+      put(li.querySelector('img'), img, '(max-width:760px) 92vw, 50vw'); return li;
+    }
+    var extra = [
+      qli('real', E(N + 'ent-mimic.jpg', 1400, 933, '舗装の上に落ちている、獣の角のように枝分かれした白い流木', { set:N + 'ent-mimic.jpg 1400w, ' + N + 'wide-mimic-antler.jpg 1800w' }), '<span class="nb">獣の角のような、</span><span class="nb">白い流木</span>', 'にかほで記録した、本物の流木。《ミミクリ》の手本。' + MM),
+      qli('real', E(N + 'sm/mm-m08.jpg', 1200, 800, '白い車体に広がる、同心円の錆の斑紋', { set:N + 'sm/mm-m08.jpg 1200w, ' + N + 'mm-m08.jpg 1920w' }), '<span class="nb">獣の皮膚のような</span><span class="nb">斑紋</span>', '港町の車庫の、白い車に広がった本物の錆。《ミミクリ》の手本。' + MM)
+    ];
+    extra[0]._k = 'ent-mimic.jpg'; extra[1]._k = 'mm-m08.jpg';
+    var all = [].slice.call(qz.children).concat(extra), chosen;
+    for (var tries = 0; tries < 40; tries++){
+      chosen = mix(all).slice(0, 6);
+      var nR = 0, nM = 0; chosen.forEach(function(li){ var a = li.getAttribute('data-ans'); if (a === 'real') nR++; if (a === 'mimic') nM++; });
+      if (nR >= 2 && nM >= 2) break;
+    }
+    all.forEach(function(li){ if (chosen.indexOf(li) < 0){ if (li.parentNode) li.parentNode.removeChild(li); } else if (!li.parentNode) qz.appendChild(li); });
+    chosen.forEach(function(li){
+      if (li._k){ used[li._k] = 1; if (li._k === 'ent-mimic.jpg') used['wide-mimic-antler.jpg'] = 1; if (li._k === 'mm-m08.jpg') used['mm-m08.jpg'] = 1; return; }
+      var m = li.querySelector('img'), key = KEYQ[base(m.getAttribute('src'))];
+      if (ALT[key]){
+        var e = pick(ALT[key]); put(m, e, '(max-width:760px) 92vw, 50vw');
+        if (e.a) li.querySelector('.qz-a').innerHTML = e.a;
+      } else used[base(m.getAttribute('src'))] = 1;
     });
   }
+
+  /* ── 擬態の部屋：一画面いっぱいに ── */
+  var f3 = document.querySelector('#r3 .wide');
+  if (f3){ var e3 = pick(MIMIC); put(f3.querySelector('img'), large(e3), '100vw'); f3.querySelector('.cap').innerHTML = e3.cap; }
+  /* ── ライブペイントの部屋：大きく ── */
+  var f7 = document.querySelector('#r7 .xl img');
+  if (f7) put(f7, large(pick(LIVE.filter(function(e){ return !e.band; }))), '(max-width:760px) 100vw, 80vw');
   /* ── インスタレーションの部屋：映像は、大きな画面なら細やかな版で。脇の一枚 ── */
   var v = document.querySelector('#r2 video'), NET = navigator.connection || {};
   if (v && window.innerWidth > 1000 && !NET.saveData) v.setAttribute('data-src', v.getAttribute('data-src-l'));
   var f2 = document.querySelector('#r2 .w-foot>.fig');
-  if (f2){
-    var KM = { cap:'<b>《二重の遠景》</b><span class="nb">2026　小海町高原美術館</span>', href:'exhibition/koumi2026/ex-koumi2026.html' };
-    var e2 = pick([
-      E(N + 'ent-inst.jpg', 1400, 933, 'コンクリートの柱と白い壁に掛かる油彩と、壁のモニター', KM),
-      E(N + 'sm/hero-km2.jpg', 1200, 800, '大きな窓の光が入る展示室と、コンクリートの壁のモニターに映る映像', KM),
-      E(N + 'sm/hero-bk5.jpg', 1200, 800, '暗い部屋の壁に映る、沢と草むらの映像', { cap:'<b>「左美都の記憶と地脈」</b><span class="nb">映像インスタレーション</span>　<span class="nb">2024　北野カルチュラルセンター</span>', href:'exhibition/ex-bunka.html' })
-    ]);
-    put(f2.querySelector('img'), e2); f2.querySelector('.cap').innerHTML = e2.cap; f2.href = e2.href;
-  }
-  /* ── 擬態の部屋：一画面いっぱいに ── */
-  var f3 = document.querySelector('#r3 .wide');
-  if (f3){
-    var e3 = pick(MIMIC), m3 = f3.querySelector('img');
-    put(m3, e3.big ? E(e3.big, e3.bw, e3.bh, e3.alt, { set:e3.src + ' ' + e3.w + 'w, ' + e3.big + ' ' + e3.bw + 'w', p:e3.p, pm:e3.pm }) : e3, '100vw');
-    f3.querySelector('.cap').innerHTML = e3.cap;
-  }
+  if (f2){ var e2 = pick(INST); put(f2.querySelector('img'), e2); f2.querySelector('.cap').innerHTML = e2.cap; f2.href = e2.href; }
   /* ── 陶の部屋 ── */
-  var f5 = document.querySelector('#r5>.fig img');
-  put(f5, pick([
-    E(K + 'photo-ware-bowls.jpg', 1600, 1067, '木の円卓に輪になって並ぶ、色とりどりの筆致の器', { set:N + 'sm/photo-ware-bowls.jpg 1200w, ' + K + 'photo-ware-bowls.jpg 1600w' }),
-    E(K + 'photo-ware-cups.jpg', 1400, 934, '木の円卓に並ぶ、筆致の色をまとった五色のカップと器'),
-    E(K + 'photo-ware-table.jpg', 1600, 1067, '館内の円卓に輪になって並ぶ、左美都焼きの器')
-  ]));
-  /* ── 映像の部屋：三つの場面の順番を替える（大きく出る一枚が変わる） ── */
+  put(document.querySelector('#r5>.fig img'), pick(WARE));
+  /* ── 映像の部屋：場面を三つ（問いで使ったものは避ける） ── */
   var fr = document.querySelector('#r6 .frames');
   if (fr){
-    var figs = [].slice.call(fr.children);
-    mix(figs.map(function(f){ var m = f.querySelector('img'); return E(m.getAttribute('src'), m.width, m.height, m.alt); }))
-      .forEach(function(e, i){ put(figs[i].querySelector('img'), e); });
+    var cs = mix(free(CUTS));
+    [].forEach.call(fr.children, function(fg, i){ var e = cs[i] || rnd(CUTS); take(e); put(fg.querySelector('img'), e); });
   }
-  /* ── ライブペイントの部屋：大きく ── */
-  var f7 = document.querySelector('#r7 .xl img');
-  if (f7){
-    var e7 = pick(LIVE.filter(function(e){ return !e.band; }));
-    put(f7, e7.big ? E(e7.big, e7.bw, e7.bh, e7.alt, { set:e7.src + ' ' + e7.w + 'w, ' + e7.big + ' ' + e7.bw + 'w', p:e7.p, pm:e7.pm }) : e7, '(max-width:760px) 100vw, 80vw');
+  /* ── ゲームの部屋：二つの画面の、どちらを高くするか ── */
+  var ph = document.querySelector('#r8 .phones');
+  if (ph && Math.random() < .5) ph.appendChild(ph.firstElementChild);
+  /* ── 描画の部屋：絵を三点、それぞれ別の系から ── */
+  var pl = document.querySelector('#r1 .plates');
+  if (pl){
+    /* 系を三つ選び、それぞれの系から一点（作品の多い系ばかりにならないように） */
+    var three = [], fp = free(PAINT);
+    mix(Object.keys(SER)).slice(0, 3).forEach(function(k){ var c = fp.filter(function(e){ return e.k === k; }); if (c.length) three.push(rnd(c)); });
+    [].forEach.call(pl.children, function(li, i){
+      var e = three[i]; if (!e) return; take(e);
+      li.style.setProperty('--r', (e.w / e.h).toFixed(4));
+      put(li.querySelector('img'), e, '(max-width:760px) 46vw, 30vw');
+      li.querySelector('a').href = e.href;
+      li.querySelector('.cap').innerHTML = '<b>《' + e.t + '》</b>' + e.ser;
+    });
   }
-  /* ── 展示：それぞれの展示の写真から一枚 ── */
+  /* ── 展示：それぞれの展示の会場写真から一枚 ── */
   var EXS = '(max-width:760px) 70vw, 40vw';
   var EX = [
     [ E(N + 'pp-263-room.jpg', 1600, 1385, '暗い部屋の天井から麻糸が降り、赤い電光が灯る展示室', { set:sm('pp-263-room.jpg', 1600) }),
-      E(N + 'hero-nk.jpg', 2400, 2078, '赤い光の暗い部屋。天井から糸が降り、電光の塊が下がる', { set:sm('hero-nk.jpg', 2400) }) ],
-    [ E(K + 'photo-pillar-both.jpg', 1000, 667, 'コンクリートの柱の二面に掛かる二点の油彩と、白い壁のモニター'),
+      E(H + 'real-sign-1400.jpg', 1400, 933, '麻糸を幾重にも巻きつけた塊の中で、ドットの電光表示が黄色く光り、まわりの糸を赤く照らしている', { set:H + 'real-sign-1400.jpg 1400w, ' + H + 'real-sign-2400.jpg 2400w' }),
+      E('pp/images/img-263/hodoku/film-poster.jpg', 1600, 900, '《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る') ],
+    [ E(N + 'hero-koumi.jpg', 2400, 1600, 'コンクリートの柱に掛かる油彩と、白い壁のモニター、光の入る展示室', { set:sm('hero-koumi.jpg', 2400) }),
+      E(K + 'photo-pillar-both.jpg', 1000, 667, 'コンクリートの柱の二面に掛かる二点の油彩と、白い壁のモニター'),
+      E(N + 'ent-inst.jpg', 1400, 933, 'コンクリートの柱と白い壁に掛かる油彩と、壁のモニター'),
+      E(K + 'photo-pillar-front.jpg', 1800, 1200, 'コンクリートの柱に掛かる油彩と、白い壁の縦長の油彩、奥の展示室とモニター'),
+      E(K + 'photo-above.jpg', 1600, 1067, '2階から見下ろした展示室。コンクリートの柱に油彩が掛かる'),
+      E(K + 'photo-room.jpg', 1600, 1067, '奥の小部屋。資料パネルと二つの展示ケース'),
       E(N + 'hero-km1.jpg', 1800, 1200, 'コンクリートの柱に掛かる油彩と縦長の油彩、スタンドのモニター、奥の展示室へ続く入口', { set:sm('hero-km1.jpg', 1800) }),
       E(N + 'hero-km2.jpg', 1600, 1067, '大きな窓の光が入る展示室と、コンクリートの壁のモニターに映る映像', { set:sm('hero-km2.jpg', 1600) }),
       E(N + 'hero-km3.jpg', 1400, 934, '柱に掛かる油彩と、スタンドのモニター、奥へ続く展示室', { set:sm('hero-km3.jpg', 1400) }),
-      E(N + 'hero-koumi.jpg', 2400, 1600, 'コンクリートの柱に掛かる油彩と、白い壁のモニター、光の入る展示室', { set:sm('hero-koumi.jpg', 2400) }) ],
+      E(K + 'photo-video-inari.jpg', 1800, 1200, '窓側の通路のコンクリート壁に掛けられたモニターに、岩肌の映像が映る'),
+      E(K + 'entrance-monitor.jpg', 2000, 1332, 'コンクリートの壁に掛かるモニターと、窓の光が入る通路') ],
     [ E(N + 'win-hall.jpg', 1800, 1200, '美術館の展示室の壁に沿って並ぶ、横長の油彩', { set:sm('win-hall.jpg', 1800) }),
       E(N + 'hero-tk1.jpg', 1920, 1280, '天井の照明の下、美術館の長い壁に沿って続く横長の油彩と、中央の展示台', { set:sm('hero-tk1.jpg', 1920) }),
       E(N + 'hero-tk2.jpg', 1920, 1280, '正面の壁いっぱいに続く横長の油彩と、手前に並ぶ腰掛けと展示台', { set:sm('hero-tk2.jpg', 1920) }),
       E(N + 'hero-tk3.jpg', 1920, 1280, '左右の壁に横長の油彩が続く、奥行きのある展示室', { set:sm('hero-tk3.jpg', 1920) }),
-      E(N + 'hero-tk4.jpg', 2400, 1600, '両側の壁に横長の油彩が並ぶ、長い展示室を奥まで見通した眺め', { set:sm('hero-tk4.jpg', 2400) }) ],
+      E(N + 'hero-tk4.jpg', 2400, 1600, '両側の壁に横長の油彩が並ぶ、長い展示室を奥まで見通した眺め', { set:sm('hero-tk4.jpg', 2400) }),
+      E(N + 'ex-tk-0035.jpg', 1400, 933, '湾曲した長い壁に沿って続く横長の油彩と、奥の展示室'),
+      E(N + 'ex-tk-0007.jpg', 1400, 933, '湾曲した展示壁に沿って続く、長大な油彩'),
+      E(N + 'ex-tk-0016.jpg', 1400, 933, '長い壁いっぱいに続く横長の油彩と、右手の縦長の油彩'),
+      E(N + 'ex-tk-0028.jpg', 1400, 933, '湾曲した壁の先に続く、横長の油彩'),
+      E(N + 'ex-tk-0018.jpg', 1400, 933, '白い展示ケースが並ぶ、史料の展示室'),
+      E(N + 'ex-tk-0023.jpg', 1400, 933, '壁の解説パネルと、史料の展示ケース'),
+      E(N + 'ex-tk-0039.jpg', 1400, 933, '両側の壁に油彩が続く展示室と、奥の史料の展示') ],
     [ E(N + 'ex-bunka.jpg', 1400, 933, '黒い床の展示室の壁に並ぶ、色鮮やかな油彩'),
       E(N + 'hero-bk1.jpg', 1920, 1280, '磨かれた床に映り込む、壁ぞいに並ぶ油彩と解説の板', { set:sm('hero-bk1.jpg', 1920) }),
       E(N + 'hero-bk2.jpg', 1920, 1280, '天井の照明に照らされた広い展示室の壁に並ぶ油彩と、中央の長い腰掛け', { set:sm('hero-bk2.jpg', 1920) }),
       E(N + 'hero-bk3.jpg', 1920, 1280, '手前の大きな油彩から奥へと続く、広い展示室', { set:sm('hero-bk3.jpg', 1920) }),
-      E(N + 'hero-bk5.jpg', 1920, 1280, '暗い部屋の壁に映る、沢と草むらの映像', { set:sm('hero-bk5.jpg', 1920) }) ]
+      E(N + 'hero-bk5.jpg', 1920, 1280, '暗い部屋の壁に映る、沢と草むらの映像', { set:sm('hero-bk5.jpg', 1920) }),
+      E(N + 'ex-bk-1f13.jpg', 1400, 933, '広い展示室に掛かる大きな油彩と、奥の壁に並ぶ作品'),
+      E(N + 'ex-bk-1f11.jpg', 1400, 933, '壁の解説パネルと、それに呼応して掛かる大きな油彩'),
+      E(N + 'ex-bk-1f4.jpg', 1400, 933, '磨かれた床の広い展示室。壁に並ぶ油彩と、中央の腰掛け'),
+      E(N + 'ex-bk-1f12.jpg', 1400, 933, '壁に掛かる大きな資料パネルと、奥の油彩'),
+      E(N + 'ex-bk-3f2.jpg', 1400, 933, '緑の光の暗い部屋。壁に映る二つの映像の前に、人の影'),
+      E(N + 'ex-bk-3f3.jpg', 1400, 933, '青白い光の部屋で、壁に映る映像を見る人の影'),
+      E(N + 'ex-bk-3f4.jpg', 1400, 933, '壁に映る映像と、その前に立つ人の影') ]
   ];
   [].forEach.call(document.querySelectorAll('#exhibitions .exc>li'), function(li, i){ if (EX[i]) put(li.querySelector('img'), pick(EX[i]), EXS); });
   /* ── 企画提案：それぞれの完成イメージから一枚 ── */
@@ -1804,7 +1933,40 @@ window.digIn = function(m){
       E(N + 'pp-262-groundnight.jpg', 888, 496, '夜、星空の下で大地に寝かせた絵画のあいだを歩く人々の展示イメージ'),
       E(N + 'pp-262-groundday.jpg', 998, 496, '昼、山を望む草原に寝かせた絵画の展示イメージ') ]
   ];
-  [].forEach.call(document.querySelectorAll('.pp-cards>.pc'), function(a, i){ if (PP[i]) put(a.querySelector('img'), rnd(PP[i])); });
+  [].forEach.call(document.querySelectorAll('.pp-cards>.pc'), function(a, i){ if (PP[i]) put(a.querySelector('img'), pick(PP[i])); });
+  /* ── プロフィール：作家の写真から一枚 ── */
+  put(document.querySelector('#profile .ab>figure img'), pick([
+    E(N + 'profile.jpg', 599, 900, '作品の前でマイクを持って話す津田翔一'),
+    E(N + 'pf-7819.jpg', 600, 900, '舞台の大きな画面の前で、マイクを持って話す津田翔一'),
+    E(N + 'pf-3153.jpg', 600, 900, '大きな画面に筆を入れる津田翔一'),
+    E(N + 'pf-3151.jpg', 600, 900, 'かがんで大きな画面に筆を入れる津田翔一')
+  ]));
+
+  /* ── 八つの入口（いちばん上の帯）：下で選んだものとは重ならないように、最後に選ぶ ── */
+  var BAND = [
+    PAINT.filter(function(e){ var r = e.w / e.h; return r >= .6 && r <= 1.6; }),
+    [ E('pp/images/img-263/hodoku/film-poster.jpg', 1600, 900, '《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る'),
+      E(N + 'sm/pp-263-room.jpg', 1200, 1039, '暗い部屋の天井から麻糸が降り、赤い電光が灯る展示室') ].concat(INST),
+    MIMIC.concat([ E('pp/images/img-263/MIMICRY-M06.jpg', 1000, 1000, '護岸の継ぎ目から突き出した、錆で層状に剥がれた鉄筋。ミミクリの手本として記録した本物') ]),
+    [ E(K + 'photo-earbones.jpg', 1600, 1067, 'ガラスケースの黒い台に置かれた、模擬考古資料「コウミカワイルカの耳骨」', { p:'55% 50%' }),
+      E(N + 'sm/photo-excavated.jpg', 1200, 800, 'ガラスケースに並ぶ、模擬考古資料の古い器と破片', { p:'42% 50%' }),
+      E(K + 'photo-vertebra.jpg', 1050, 1400, '白い台の上に置かれた、模擬考古資料「コウミカワイルカの椎骨」'),
+      E(K + 'photo-vertebra-side.jpg', 1600, 1067, '磁土でつくった「コウミカワイルカの椎骨」を横から見たところ', { p:'50% 50%' }),
+      E(K + 'photo-chamber.jpg', 1050, 1400, '奥の小部屋。壁に資料パネル、手前のアクリルケースに磁土の骨'),
+      E(K + 'photo-room.jpg', 1600, 1067, '奥の小部屋。資料パネルと二つの展示ケース') ],
+    WARE,
+    [ E(K + 'photo-video-window.jpg', 1600, 1067, '窓側の通路壁に掛けられたモニターに、稲荷神社の参道が映る', { p:'72% 50%', pm:'78% 45%' }),
+      E(K + 'photo-video-inari.jpg', 1800, 1200, 'コンクリートの壁に掛けられたモニターに、稲荷神社の岩肌の映像が映る', { p:'55% 40%', pm:'58% 35%' }),
+      E(K + 'photo-video-samizu.jpg', 1400, 934, '油彩の右手、白い壁のモニターに左美都の取材映像が映る', { p:'40% 50%', pm:'45% 45%' }),
+      E(K + 'photo-video-close.jpg', 1000, 667, '壁のモニターに映る、草と岩肌の映像'),
+      E(K + 'entrance-monitor.jpg', 2000, 1332, 'コンクリートの壁に掛かるモニターと、窓の光が入る通路', { p:'40% 45%', pm:'38% 45%' }),
+      E(N + 'sm/hero-bk5.jpg', 1200, 800, '暗い部屋の壁に映る、沢と草むらの映像', { p:'52% 55%' }),
+      E(N + 'ex-bk-3f3.jpg', 1400, 933, '青白い光の部屋で、壁に映る映像を見る人の影') ].concat(CUTS),
+    LIVE,
+    [ E('images/game/screen-rpg.jpg', 600, 1298, 'RPG「左美都神話」のタイトル画面'),
+      E('images/game/screen-puzzle.jpg', 600, 1298, 'パズル「左美都村の記憶」のプレイ画面。色の実が並ぶ盤面') ]
+  ];
+  [].forEach.call(document.querySelectorAll('#band .fl'), function(li, i){ if (BAND[i]) put(li.querySelector('img'), pick(BAND[i])); });
 })();
 
 /* ── 作品の映像：見えているあいだだけ流す。ボタンでいつでも止められる。
@@ -2193,6 +2355,9 @@ window.digIn = function(m){
     });
   };
   [].forEach.call(document.querySelectorAll('.more,.btn,.nav-links a,.st-more summary'), window.rip);
+  /* ステートメントを開いたときだけ、問いの下に制作のことばを出す */
+  var stm = document.querySelector('.st-more'), sts = document.getElementById('statement');
+  if (stm && sts){ var stt = function(){ sts.classList.toggle('st-open', stm.open); }; stm.addEventListener('toggle', stt); stt(); }
 
 })();
 /* ── 画面の外へ続く：部屋の大きな写真は、外から寄ってきて端に着く（スクロールに合わせて、ゆっくり）。
