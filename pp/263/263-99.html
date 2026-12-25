@@ -421,6 +421,11 @@ h1.title .ch.r{color:var(--led);text-shadow:0 0 12px rgba(var(--led-rgb),.8),0 0
 .pr figcaption b{display:block;font-family:var(--serif);font-weight:500;font-size:15px;color:var(--paper)}
 .pr-ar{font-family:var(--en);font-size:34px;color:var(--led);text-shadow:0 0 14px rgba(var(--led-rgb),.6)}
 @media(max-width:700px){.pr{grid-template-columns:1fr}.pr-ar{transform:rotate(90deg);justify-self:center}}
+/* the students' making film (the shots with faces taken out): plays only when pressed; charcoal and sand, no frame, nothing laid over the picture */
+.mk-film{margin:clamp(70px,10vh,110px) auto 0;max-width:min(100%,calc((100vh - 210px) * 16 / 9));max-width:min(100%,calc((100svh - 210px) * 16 / 9));font-family:var(--serif)}
+.mk-film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1f1e1c;border-radius:3px}
+.mk-film figcaption{margin-top:12px;font-size:12.5px;line-height:1.8;letter-spacing:.06em;color:rgba(231,226,217,.62)}
+.mk-film figcaption b{display:block;font-weight:500;font-size:16px;letter-spacing:.12em;color:#d3c6b5}
 .mk-line{list-style:none;position:relative;margin-top:clamp(60px,9vh,100px);max-width:820px}
 .mk-line::before{content:"";position:absolute;left:118px;top:10px;bottom:10px;width:1px;background:linear-gradient(var(--sea),var(--moss) 40%,var(--ochre) 62%,var(--clay) 80%,var(--led))}
 .mk-line li{position:relative;display:grid;grid-template-columns:100px 1fr;gap:0 38px;padding:0 0 26px}
@@ -898,6 +903,10 @@ footer a{color:var(--mute)}
       <figure class="rv d2"><div class="ph"><img src="../images/img-263/hodoku/proto-hang.jpg" alt="白い壁に端を留めて垂らした、青く染めた麻糸" loading="lazy"><span>10.22 試作</span></div><figcaption><b>垂らす</b>端を留めて、壁に垂らしてみる</figcaption></figure>
       <figure class="rv d3"><div class="ph"><img src="../images/img-263/hodoku/proto-knot.jpg" alt="染め上がり、からまりあった麻糸の束" loading="lazy"><span>10.22 試作</span></div><figcaption><b>絡める</b>染め上がった麻糸の束</figcaption></figure>
     </div>
+    <figure class="mk-film rv">
+      <video id="mkVid" controls playsinline preload="metadata" poster="../images/img-263/kujuku/film/students-making-poster.jpg" aria-label="生徒たちの制作の記録（4分52秒・音なし）"><source src="../images/img-263/kujuku/film/students-making-720.mp4" type="video/mp4"><a href="../images/img-263/kujuku/film/students-making-720.mp4">動画を開く</a></video>
+      <figcaption><b>生徒たちの制作</b>4分52秒・音なし　切る、染める、ほどく、巻く、貼る</figcaption>
+    </figure>
     <div class="pr">
       <figure class="rv"><div class="fr"><img src="../images/img-263/hodoku/room-image.webp" alt="完成イメージ。暗い部屋の天井に礫が散らばり、糸が降り、糸の塊に赤い電光表示が灯っている" loading="lazy"><span class="tag">11.26 IMAGE</span></div><figcaption><b>完成イメージ</b>設営の前に描いた、部屋のすがた</figcaption></figure>
       <span class="pr-ar rv d1" aria-hidden="true">→</span>
@@ -1316,6 +1325,14 @@ footer a{color:var(--mute)}
       v.addEventListener('ended',function(){v.currentTime=0;v.controls=false;fv.classList.remove('playing');mark()});
       onView(fv.querySelector('.fv-stage'),function(on){if(!on)v.pause()},{threshold:.2});
     });
+  })();
+  /* ---- the students' making film: plays only when pressed; one film at a time; pause when scrolled away ---- */
+  (function(){
+    var v=$('#mkVid');if(!v)return;
+    var others=$$('.fv video');
+    v.addEventListener('play',function(){others.forEach(function(o){o.pause()})});
+    others.forEach(function(o){o.addEventListener('play',function(){v.pause()})});
+    onView(v,function(on){if(!on)v.pause()},{threshold:.2});
   })();
 
   /* ---- countdown: to the opening, then to the talk ---- */
