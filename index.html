@@ -576,7 +576,7 @@ footer .f-copy{margin-left:auto;font-family:var(--en);letter-spacing:.16em}
 .flow{position:relative;margin-top:clamp(64px,8vw,128px)}
 .flow-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:0 var(--px);font-size:clamp(15px,1.2vw,18px);font-weight:300;letter-spacing:.16em;color:var(--fg)}
 .flow-h span{font-size:12.5px;letter-spacing:.14em;color:var(--mute)}
-.flow-set{position:relative;list-style:none;container-type:inline-size;margin-top:clamp(26px,3vw,46px);padding-bottom:calc(var(--H,58) * 1% + 52px)}
+.flow-set{position:relative;list-style:none;container-type:inline-size;margin-top:clamp(26px,3vw,46px);padding-bottom:calc(var(--H,52) * 1% + 52px)}   /* 手直し19：08 を上げたので、下の余りを 58→52 に */
 .fl{position:absolute;z-index:1;left:calc(var(--x) * 1cqw);top:calc(var(--y) * 1cqw);width:calc(var(--w) * 1cqw)}
 .fl a{display:block}
 .fl-f{display:block;aspect-ratio:var(--a);overflow:hidden;transition:transform .9s var(--ease)}
@@ -1188,7 +1188,7 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
     <a href="#works">Works</a>
     <a href="exhibition/ex.html">Exhibitions</a>
     <a href="pp/proposals.html">Proposals</a>
-    <a href="index-painter.html">Painting</a>
+    <a href="index-painter.html">Painter</a>
     <a href="index-profile.html">Profile</a>
     <a href="#shop">Shop</a>
   </nav>
@@ -1330,7 +1330,7 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
     <li class="rv fl bl" style="--x:0;--y:37;--w:21;--a:3/2;--xm:5;--ym:166;--wm:44;--am:1"><a href="#r5"><span class="fl-f"><img src="images/exhi-koumi2026/photo-ware-cups.jpg" width="1400" height="934" loading="lazy" alt="木の円卓に並ぶ、筆致の色をまとった五色のカップと器"></span><span class="fl-c"><b>05</b>陶</span></a></li>
     <li class="rv fl brm" style="--x:25;--y:32.5;--w:18;--a:4/3;--xm:50;--ym:212;--wm:50"><a href="#r6"><span class="fl-f"><img src="images/exhi-koumi2026/photo-video-window.jpg" width="1600" height="1067" loading="lazy" alt="窓側の通路壁に掛けられたモニターに、稲荷神社の参道が映る"></span><span class="fl-c"><b>06</b>映像</span></a></li>
     <li class="rv fl blm" style="--x:48;--y:34;--w:30;--a:16/9;--xm:0;--ym:258;--wm:62;--am:4/3"><a href="#r7"><span class="fl-f"><img src="images/next/band-stage.jpg" width="1600" height="1067" loading="lazy" alt="ピアノと歌が響く舞台。右手に、描きあげた大きな画面と脚立"></span><span class="fl-c"><b>07</b>ライブペイント</span></a></li>
-    <li class="rv fl" style="--x:87;--y:39;--w:8.5;--a:.4622;--xm:72;--ym:270;--wm:22"><a href="#r8"><span class="fl-f"><img src="images/game/screen-rpg.jpg" width="600" height="1298" loading="lazy" alt="RPG「左美都神話」のタイトル画面"></span><span class="fl-c"><b>08</b>ゲーム</span></a></li>
+    <li class="rv fl" style="--x:87;--y:32.5;--w:8.5;--a:.4622;--xm:72;--ym:270;--wm:22"><a href="#r8"><span class="fl-f"><img src="images/game/screen-rpg.jpg" width="600" height="1298" loading="lazy" alt="RPG「左美都神話」のタイトル画面"></span><span class="fl-c"><b>08</b>ゲーム</span></a></li>
   </ol>
 </section>
 
@@ -2880,6 +2880,19 @@ window.digIn = function(m){
     paths.forEach(function(p, i){ p.style.transition = 'stroke-dashoffset ' + (REDUCE ? 3.8 : 2.6) + 's cubic-bezier(.45,0,.2,1) ' + (i * .5) + 's'; p.style.strokeDashoffset = 0; });
   }
   measure();
+  /* 手直し19：パソコンでは、写真は帯が画面に入る少し手前で、八枚いっしょに浮かび始める（下の段が黒いまま待たない）。浮かび方のランダムはそのまま。
+     スマホは一枚ずつ縦に並ぶので、これまでどおり、見えたものから浮かぶ */
+  if ('IntersectionObserver' in window && window.digIn && !small.matches){
+    var pre = new IntersectionObserver(function(es){
+      if (!es[0].isIntersecting) return; pre.disconnect();
+      items.forEach(function(li){
+        li.classList.add('is-in');
+        [].forEach.call(li.querySelectorAll('.dg'), function(m){ m.loading = 'eager'; window.digIn(m); });
+        setTimeout(function(){ li.classList.add('is-done'); }, 3400);
+      });
+    }, { rootMargin:'0px 0px 8% 0px' });   /* 最初の画面にいるあいだ（帯の上端は画面の高さの約1.2倍の所）には始まらない */
+    pre.observe(set);
+  }
   if ('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ io.disconnect(); requestAnimationFrame(function(){ requestAnimationFrame(draw); }); } }, { threshold:.18 });
     io.observe(set);
