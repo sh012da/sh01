@@ -954,6 +954,19 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
 .st-body p,.ab-txt p{font-size:clamp(15.5px,1.15vw,17px);font-weight:400;color:rgba(231,226,217,.9)}
 .terms dd{font-size:clamp(15px,1.05vw,16px);font-weight:400;color:rgba(231,226,217,.88)}
 
+/* 公開後の手直し16（2026-12-25）：最初の画面の右下、作品の切り替えを 01〜07 の番号から小さな丸に。
+   いま映っている作品の丸だけ、砂色で少し横にのびる。押せる広さは番号のときと同じくらい残す。
+   読み上げでは、丸ごとに作品の題を読む（aria-label） */
+.hc-n{align-items:center}
+.hc-dots{gap:0}
+.hc-n .hc-dot{display:inline-flex;align-items:center;justify-content:center;width:24px;height:28px;padding:0;border:0}
+.hc-n .hc-dot::before{content:"";display:block;width:6px;height:6px;border-radius:999px;background:rgba(240,236,230,.34);transition:width .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+.hc-n .hc-dot:hover::before{background:rgba(240,236,230,.75)}
+.hc-n .hc-dot[aria-current="true"]::before{width:18px;background:var(--sand)}
+.hc-n .hc-dot:focus-visible{outline:1px solid var(--sand);outline-offset:-4px;border-radius:999px}
+/* 題の下に並ぶ幅（スマホ・縦長）では、最初の丸を題の字の左端にそろえる */
+@media (max-width:760px),(max-aspect-ratio:4/5){.hc-dots{margin-left:-9px}}
+
 /* ════════════════════════════════════════
    RESPONSIVE
 ════════════════════════════════════════ */
@@ -2100,7 +2113,7 @@ window.digIn = function(m){
   var link = document.getElementById('hcLink'), tT = document.getElementById('hcT'), tS = document.getElementById('hcS');
   var bStop = document.getElementById('hcStop'), dots = document.getElementById('hcDots'), bar = document.querySelector('#prog i');
   var B = S.map(function(sc, k){
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = ('0' + (k + 1)).slice(-2);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'hc-dot';
     b.setAttribute('aria-label', sc.dataset.t);
     b.addEventListener('click', function(){ show(k); });
     dots.appendChild(b); return b;
