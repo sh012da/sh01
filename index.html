@@ -420,6 +420,8 @@ figure{margin:0}
 .pc h3 small{font-size:.6em;letter-spacing:.06em;color:var(--sand)}
 .pc-st{font-size:12px;letter-spacing:.24em;color:var(--sand);white-space:nowrap}
 .pc-st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sand);margin-right:10px;vertical-align:1px}
+/* 手直し18：状態の言葉を「実現」「計画・実施先募集中」にそろえ、図が完成イメージであることを書く */
+.pc-im{font-size:12px;letter-spacing:.2em;color:var(--dim);white-space:nowrap}
 .pc:hover h3{color:var(--sand)}
 
 /* ════════════════════════════════════════
@@ -444,6 +446,11 @@ figure{margin:0}
 .news-list a{display:grid;grid-template-columns:clamp(132px,11vw,176px) clamp(64px,5.4vw,88px) minmax(0,1fr) auto;column-gap:clamp(20px,2.6vw,48px);align-items:baseline;padding:clamp(22px,2.3vw,34px) 0}
 .news-list time{font-family:var(--en);font-size:clamp(20px,1.65vw,25px);letter-spacing:.06em;line-height:1.3;color:var(--sand);white-space:nowrap;transition:color .4s}
 .news-list .tag{font-size:13px;letter-spacing:.24em;line-height:1.6;color:var(--mute);white-space:nowrap}
+/* 予定・会期中・終了の印（手直し17）。枠や線では囲まない。終わったものは淡く、予定と会期中は砂色。会期中だけ小さな丸を添える */
+.nst{display:block;margin-top:4px;font-size:12px;letter-spacing:.2em;line-height:1.5;color:var(--dim)}
+.nst-soon,.nst-now{color:var(--sand)}
+.nst-now::before{content:"";display:inline-block;width:6px;height:6px;margin-right:.5em;border-radius:50%;background:var(--sand);vertical-align:.15em}
+.hero-nw .hn-st{display:inline;margin:0;font-size:12.5px;line-height:1.5;white-space:nowrap}
 .news-list p{max-width:46em;font-size:16px;line-height:1.95;letter-spacing:.04em;color:var(--fg);text-wrap:pretty}
 .news-list a::after{content:"→";align-self:center;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(211,198,181,.5);background:var(--bg);font-family:var(--en);font-size:16px;font-weight:400;line-height:1;letter-spacing:0;color:var(--sand);transition:background-color .45s,color .45s,border-color .45s,transform .6s var(--ease)}
 .news-list a[target="_blank"]::after{content:"↗"}
@@ -500,6 +507,7 @@ a.sp-l:hover::after,a.sp-l:focus-visible::after{background:var(--sand);color:var
   .news-list a{grid-template-columns:auto minmax(0,1fr) auto;column-gap:16px;row-gap:6px;padding:24px 0}
   .news-list time{grid-column:1;grid-row:1}
   .news-list .tag{grid-column:2;grid-row:1}
+  .news-list .nst{display:inline;margin:0 0 0 .9em}
   .news-list p{grid-column:1 / 3;grid-row:2}
   .news-list a::after{grid-column:3;grid-row:1 / span 2;width:36px;height:36px;font-size:15px}
 }
@@ -1080,7 +1088,9 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
    ここに置くのは、上の「動きを減らす設定」の決まりより後にして、そちらに上書きされないようにするため
 ════════════════════════════════════════ */
 .scr{display:inline-block;text-align:center;white-space:pre;text-indent:0}
-.scr.is-g{color:#fff;text-shadow:0 0 .14em rgba(255,255,255,.5),0 0 .42em rgba(211,198,181,.8);font-family:"Courier New","MS Gothic",monospace;font-style:normal;font-weight:400}
+/* 手直し17：ちらつくあいだも、ページの中身の字は本当の字のまま。記号は data-g から絵として重ねるだけ（字を 0 の大きさにして、記号をもとの大きさで出す） */
+.scr.is-g{font-size:0}
+.scr.is-g::before{content:attr(data-g);font-size:var(--fs);color:#fff;text-shadow:0 0 .14em rgba(255,255,255,.5),0 0 .42em rgba(211,198,181,.8);font-family:"Courier New","MS Gothic",monospace;font-style:normal;font-weight:400}
 html.js:not(.hm-w) .hero-name .c{overflow:visible}
 html.js:not(.hm-w) .hero-name .ci{opacity:0;filter:none;transform:translate(var(--sx,0px),var(--sy,0px)) rotate(var(--sr,0deg)) scale(var(--ss,1));transition:transform 1.1s cubic-bezier(.16,1,.3,1),opacity .5s ease-out;transition-delay:0s}
 html.js:not(.hm-w) .hero-name .ci.is-as{opacity:1;transform:none}
@@ -1098,6 +1108,7 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
 .rain{position:absolute;inset:0;z-index:6;overflow:hidden;pointer-events:none}
 .rain b{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;font-family:"Courier New","MS Gothic",monospace;font-weight:400;font-style:normal;line-height:1.05;color:var(--sand);text-shadow:0 0 .35em rgba(211,198,181,.6);will-change:transform}
 .rain b i{display:block;font-style:normal}
+.rain b i::before,.swarm i::before{content:attr(data-g)}   /* 記号の雨と群れも、ページの字には入れず絵として出す */
 .rain b i:last-child{color:#fff;text-shadow:0 0 .3em rgba(255,255,255,.75),0 0 .8em rgba(211,198,181,.8)}
 /* 切れ端（s）：名前を横に細く切った写しが、画面の両外から走りこんで重なる。終われば外す */
 .slit{position:absolute;left:0;top:0;z-index:6;margin:0;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
@@ -1127,7 +1138,7 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
 /* 大きな字の影（デジタルの回）：外から寄り集まって名前の英字になり、すぐ画面の外へ散る。写真の上に残るものはない */
 .hghost{position:absolute;left:0;right:0;z-index:5;pointer-events:none;text-align:center;white-space:nowrap;font-family:var(--en);font-weight:300;line-height:1;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1px rgba(211,198,181,.5)}
 .hghost span{display:inline-block;will-change:transform,opacity}
-.hghost .scr.is-g{color:transparent;text-shadow:none;-webkit-text-stroke:1px rgba(255,255,255,.6)}
+.hghost .scr.is-g::before{color:transparent;text-shadow:none;-webkit-text-stroke:1px rgba(255,255,255,.6)}
 /* 最新のお知らせ（最初の画面、公開後の手直し13）：「非常に見づらい。もっと目立っていい」→ 砂色の札「お知らせ」、大きめの日付、白い題、砂色の丸い矢印。線や枠で囲まない。
    広い画面では名前と英字の名前のあいだ（名前の高さのまん中）に置き、少し狭い画面では右の列の上、スマホでは「美術家」の下に置く。名前が出そろってから右からそっと現れる */
 .hero-id{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;column-gap:clamp(32px,4.5vw,84px);row-gap:0}
@@ -1544,11 +1555,11 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
     <div class="pp-cards">
       <a class="pc rv" href="pp/proposals.html#p261">
         <figure><img src="images/next/pp-261-2.jpg" width="1408" height="768" loading="lazy" alt="霧の森に吊られた帳のあいだで、大人と子どもが布に触れる完成イメージ"></figure>
-        <div class="pc-cap"><span class="pc-num">261</span><h3>帳<small>（ヴォーレ）</small></h3><span class="pc-st">実施先 募集中</span></div>
+        <div class="pc-cap"><span class="pc-num">261</span><h3>帳<small>（ヴォーレ）</small></h3><span class="pc-st">計画・実施先募集中</span><span class="pc-im">図は完成イメージ</span></div>
       </a>
       <a class="pc rv" href="pp/proposals.html#p262">
         <figure><img src="images/next/pp-262-night.jpg" width="1026" height="574" loading="lazy" alt="星空の山を背に、草原に立てた巨大な青い絵画のあいだを人々が歩く夜の展示イメージ"></figure>
-        <div class="pc-cap"><span class="pc-num">262</span><h3>ASAMA SPECTRUM</h3><span class="pc-st">実施先 募集中</span></div>
+        <div class="pc-cap"><span class="pc-num">262</span><h3>ASAMA SPECTRUM</h3><span class="pc-st">計画・実施先募集中</span><span class="pc-im">図は完成イメージ</span></div>
       </a>
     </div>
   </div>
@@ -1596,8 +1607,8 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
         <!-- 公開後の手直し12：写真をやめ、淡々とした文字の一覧に（上の章で見た写真をくり返さない）。
              日付・種別・本文・丸い矢印を一行に。文はそのまま -->
         <ul class="news-list">
-          <li class="rv"><a href="pp/263/263-99.html"><time datetime="2026-12-11">2026.12.11</time><span class="tag">展覧会</span><p>にかほ芸術登竜紋 2026 成果展<span class="nb">「山を、ほどく ― 九十九の礫」を、</span><span class="nb">12月14日（月）〜</span><span class="nb">20日（日）、</span><span class="nb">わくばにかほ</span><span class="nb">（秋田県にかほ市）で</span><span class="nb">開催しました。</span></p></a></li>
-          <li class="rv"><a href="exhibition/koumi2026/ex-koumi2026.html"><time datetime="2026-09-15">2026.09.15</time><span class="tag">展覧会</span><p>小海町高原美術館<span class="nb">「View － 風景を考える」</span><span class="nb">（9月12日〜11月15日）に、</span><span class="nb">《二重の遠景》を</span><span class="nb">出品しました。</span></p></a></li>
+          <li class="rv" data-from="2026-12-14" data-to="2026-12-20"><a href="pp/263/263-99.html"><time datetime="2026-12-11">2026.12.11</time><span class="tag">展覧会</span><p>にかほ芸術登竜紋 2026 成果展<span class="nb">「山を、ほどく ― 九十九の礫」を、</span><span class="nb">12月14日（月）〜</span><span class="nb">20日（日）、</span><span class="nb">わくばにかほ</span><span class="nb">（秋田県にかほ市）で</span><span class="nb">開催しました。</span></p></a></li>
+          <li class="rv" data-from="2026-09-12" data-to="2026-11-15"><a href="exhibition/koumi2026/ex-koumi2026.html"><time datetime="2026-09-15">2026.09.15</time><span class="tag">展覧会</span><p>小海町高原美術館<span class="nb">「View － 風景を考える」</span><span class="nb">（9月12日〜11月15日）に、</span><span class="nb">《二重の遠景》を</span><span class="nb">出品しました。</span></p></a></li>
           <li class="rv"><a href="https://fwap.info/award/2026/04/" target="_blank" rel="noopener noreferrer"><time datetime="2026-08-30">2026.08.30</time><span class="tag">受賞</span><p><span class="nb">Fukuoka Wall Art Project 2026</span> <span class="nb">にて、油彩作品が</span><span class="nb">「優秀賞」を</span><span class="nb">受賞しました。</span></p></a></li>
           <li class="rv"><a href="pp/263/263-99.html"><time datetime="2026-08-24">2026.08.24</time><span class="tag">制作</span><p>にかほ芸術登竜紋での制作が<span class="nb">決定しました</span><span class="nb">（秋田県にかほ市）。</span></p></a></li>
           <li class="rv"><a href="pp/261.html"><time datetime="2026-07-24">2026.07.24</time><span class="tag">計画</span><p><span class="nb">《帳<span class="nb">（ヴォーレ）》</span>の</span>計画<span class="nb">ページを</span><span class="nb">公開しました。</span><span class="nb">実現に向けて、</span><span class="nb">実施先を探しています。</span></p></a></li>
@@ -1688,19 +1699,19 @@ window.SCR = (function(){
     o = o || {}; var L = [], t0 = 0, last = 0, iv = o.iv || 50;
     els.forEach(function(e, i){
       var ch = e.textContent; if (!/\S/.test(ch) || ch === '\u00a0') return;
-      L.push({ e:e, ch:ch, set:/[^\x00-\x7f]/.test(ch) ? JA : LAT, w:parseFloat(getComputedStyle(e).width) || e.getBoundingClientRect().width, a:(o.from || 0) + i * (o.gap || 40) + Math.random() * (o.jit || 0) });
+      var cs = getComputedStyle(e); L.push({ e:e, ch:ch, set:/[^\x00-\x7f]/.test(ch) ? JA : LAT, fs:cs.fontSize, w:parseFloat(cs.width) || e.getBoundingClientRect().width, a:(o.from || 0) + i * (o.gap || 40) + Math.random() * (o.jit || 0) });
     });
-    L.forEach(function(x){ x.e.style.width = x.w + 'px'; x.e.classList.add('scr', 'is-g'); x.e.textContent = rc(x.set); });
+    L.forEach(function(x){ x.e.style.width = x.w + 'px'; x.e.style.setProperty('--fs', x.fs); x.e.setAttribute('data-g', rc(x.set)); x.e.classList.add('scr', 'is-g'); });
     function f(now){
       if (!t0) t0 = now;
       var t = now - t0, tick = now - last >= iv, live = 0; if (tick) last = now;
       L.forEach(function(x){
         if (x.ok) return;
         if (t >= x.a + (o.hold || 500)){ if (!x.on){ x.on = true; if (o.on) o.on(x.e); }   /* 間の場面が飛ばされても、字は必ず出す */
-          x.ok = true; x.e.textContent = x.ch; x.e.classList.remove('scr', 'is-g'); x.e.style.width = ''; return; }
+          x.ok = true; x.e.classList.remove('scr', 'is-g'); x.e.removeAttribute('data-g'); x.e.style.width = ''; x.e.style.removeProperty('--fs'); return; }
         live++;
         if (!x.on && t >= x.a){ x.on = true; if (o.on) o.on(x.e); }
-        if (tick) x.e.textContent = rc(x.set);
+        if (tick) x.e.setAttribute('data-g', rc(x.set));
       });
       if (live) requestAnimationFrame(f); else if (cb) cb();
     }
@@ -1841,7 +1852,7 @@ window.FONTS = (function(){
       var tx = nb.left - hb.left + Math.random() * nb.width, ty = nb.top - hb.top + nb.height * (.15 + Math.random() * .7);
       if (REDUCE){ sx = tx + (sx - tx) * .4; sy = ty + (sy - ty) * .4; }
       var fz = 12 + Math.pow(Math.random(), 2.4) * 70, dur = (900 + Math.random() * 600) * R, del = Math.random() * 950 * R;
-      e.textContent = window.SCR.glyph(); e.style.left = tx.toFixed(1) + 'px'; e.style.top = ty.toFixed(1) + 'px'; e.style.fontSize = fz.toFixed(0) + 'px';
+      e.setAttribute('data-g', window.SCR.glyph()); e.style.left = tx.toFixed(1) + 'px'; e.style.top = ty.toFixed(1) + 'px'; e.style.fontSize = fz.toFixed(0) + 'px';
       if (Math.random() < .35) e.className = 'w';
       lay.appendChild(e); G.push(e);
       e.animate([
@@ -1852,7 +1863,7 @@ window.FONTS = (function(){
       ], { duration:dur, delay:del, easing:'cubic-bezier(.55,0,.15,1)', fill:'both' });
       end = Math.max(end, del + dur);
     }
-    var iv = setInterval(function(){ for (var j = 0; j < G.length; j++) if (Math.random() < .45) G[j].textContent = window.SCR.glyph(); }, REDUCE ? 120 : 60);
+    var iv = setInterval(function(){ for (var j = 0; j < G.length; j++) if (Math.random() < .45) G[j].setAttribute('data-g', window.SCR.glyph()); }, REDUCE ? 120 : 60);
     setTimeout(function(){ clearInterval(iv); if (lay.parentNode) lay.parentNode.removeChild(lay); }, end + 120);
   }
   /* 記号の雨（r）と、字に落ちる列 */
@@ -1860,14 +1871,14 @@ window.FONTS = (function(){
   function rainLayer(){ var hero = document.getElementById('top'); if (!RL){ RL = document.createElement('div'); RL.className = 'rain'; RL.setAttribute('aria-hidden', 'true'); hero.appendChild(RL); } return RL; }
   function col(len, fz){
     var b = document.createElement('b'); b.style.fontSize = fz.toFixed(0) + 'px';
-    for (var j = 0; j < len; j++){ var i = document.createElement('i'); i.textContent = window.SCR.glyph(); i.style.opacity = (.1 + .9 * Math.pow((j + 1) / len, 1.7)).toFixed(2); b.appendChild(i); RG.push(i); }
+    for (var j = 0; j < len; j++){ var i = document.createElement('i'); i.setAttribute('data-g', window.SCR.glyph()); i.style.opacity = (.1 + .9 * Math.pow((j + 1) / len, 1.7)).toFixed(2); b.appendChild(i); RG.push(i); }
     return b;
   }
   function rainTick(until){
     REND = Math.max(REND, until); if (RIV) return;
     RIV = setInterval(function(){
       if (Date.now() > REND){ clearInterval(RIV); RIV = 0; if (RL && RL.parentNode) RL.parentNode.removeChild(RL); RL = null; RG = []; return; }
-      for (var j = 0; j < RG.length; j++) if (Math.random() < .3) RG[j].textContent = window.SCR.glyph();
+      for (var j = 0; j < RG.length; j++) if (Math.random() < .3) RG[j].setAttribute('data-g', window.SCR.glyph());
     }, REDUCE ? 130 : 70);
   }
   function rain(R){
@@ -3089,16 +3100,29 @@ window.coverText = function(root){
   list.forEach(function(t){ var e = document.createElement('span'); e.className = 'tx'; t.parentNode.insertBefore(e, t); e.appendChild(t); });
 };
 window.coverText(document.querySelector('main'));
-/* ── 最新のお知らせ（最初の画面）：下の一覧のいちばん上の一件を写す。題は「」の終わりまで（「」がなければ、文のはじめの一節）。
-      名前が出そろう頃に、右からそっと出す。字のちらつきや雨とは重ねない ── */
+/* ── お知らせの「予定・会期中・終了」（手直し17）：会期のある知らせ（li の data-from／data-to）に、今日の日付から小さな印を付ける。
+      日がたてば、書き直さなくても印が変わる ── */
+window.NEWS_ST = (function(){
+  var d = new Date(), z = function(n){ return (n < 10 ? '0' : '') + n; }, today = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+  [].forEach.call(document.querySelectorAll('#news .news-list li[data-from]'), function(li){
+    var f = li.getAttribute('data-from'), t = li.getAttribute('data-to') || f, k = today < f ? 'soon' : (today > t ? 'end' : 'now');
+    var tag = li.querySelector('.tag'); if (!tag) return;
+    var e = document.createElement('span'); e.className = 'nst nst-' + k; e.textContent = k === 'soon' ? '予定' : (k === 'now' ? '会期中' : '終了');
+    tag.appendChild(e); li.setAttribute('data-st', k);
+  });
+  return today;
+})();
+/* ── 最新のお知らせ（最初の画面）：会期中か予定の知らせがあれば、その中で会期のはじまりが早いものを写す。なければ、下の一覧のいちばん上の一件。
+      題は「」の終わりまで（「」がなければ、文のはじめの一節）。名前が出そろう頃に、右からそっと出す。字のちらつきや雨とは重ねない ── */
 (function(){
-  var hn = document.getElementById('heroNw'), a = document.querySelector('#news .news-list li a'); if (!hn) return;
+  var hn = document.getElementById('heroNw'), live = [].slice.call(document.querySelectorAll('#news .news-list li[data-st="now"],#news .news-list li[data-st="soon"]')).sort(function(x, y){ return x.getAttribute('data-from') < y.getAttribute('data-from') ? -1 : 1; });
+  var a = live.length ? live[0].querySelector('a') : document.querySelector('#news .news-list li a'); if (!hn) return;
   if (a){
     var t = a.querySelector('time'), g = a.querySelector('.tag'), p = a.querySelector('p'), tx = p ? p.textContent.replace(/\s+/g, ' ').trim() : '', i = tx.indexOf('」'), j = tx.indexOf('「'), ht = hn.querySelector('.hn-t');
     hn.href = a.getAttribute('href');
     if (a.target){ hn.target = a.target; hn.rel = a.rel; } else { hn.removeAttribute('target'); hn.removeAttribute('rel'); }
     if (t){ var ti = hn.querySelector('time'); ti.textContent = t.textContent; ti.setAttribute('datetime', t.getAttribute('datetime') || ''); }
-    if (g) hn.querySelector('.hn-tag').textContent = g.textContent;
+    if (g){ var hg = hn.querySelector('.hn-tag'), st = g.querySelector('.nst'); hg.textContent = g.firstChild ? g.firstChild.textContent : g.textContent; if (st){ var hs = st.cloneNode(true); hs.className += ' hn-st'; hg.parentNode.insertBefore(hs, hg.nextSibling); } }
     if (tx){
       ht.textContent = '';
       var parts = i > 0 && i < 60 ? [tx.slice(0, j > 0 ? j : 0), tx.slice(j > 0 ? j : 0, i + 1)] : [(p.querySelector('.nb') ? tx.slice(0, tx.indexOf(p.querySelector('.nb').textContent) + p.querySelector('.nb').textContent.length) : tx.slice(0, 40)).replace(/[、。]$/, '')];
