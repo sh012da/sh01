@@ -340,6 +340,8 @@ figure{margin:0}
 @keyframes qzIn{from{opacity:0}to{opacity:1}}
 .js .qz figure{grid-area:fig;align-self:center;display:flex;justify-content:center}
 .js .qz figure img{width:auto;max-width:100%;max-height:min(64vh,580px)}
+/* 手直し22：読み込む前から写真の場所をとっておく（読み込んだ瞬間に下の中身が押し下げられて、カクッとしないように）。--iw／--ir は写真の幅と縦横の比（下の問いの仕掛けで入れる） */
+.js .qz figure img[style*="--ir"]{width:min(100%,var(--iw),calc(min(64vh,580px) * var(--ir)))}
 .qz-hd{grid-area:hd}
 .qz-ct{grid-area:ct;align-self:start;padding-top:clamp(30px,3.4vw,50px)}
 .qz-no{display:flex;align-items:baseline;font-family:var(--en);font-weight:300;line-height:.9;color:var(--hi);font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
@@ -970,6 +972,8 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
   #r1 .plates{flex-wrap:wrap;row-gap:22px}
   #r1 .plates li:first-child{flex:1 1 100%;display:flex;justify-content:flex-start}
   #r1 .plates li:first-child img{width:auto;max-width:100%;max-height:72svh}
+  #r1 .plates li:first-child{container-type:inline-size}
+  #r1 .plates li:first-child[style*="--r"] img{width:min(100cqw,calc(72svh * var(--r)))}   /* 手直し22：読み込む前から場所をとっておく（読み込んだ瞬間に下の中身が押し下げられないように） */
 }
 .st-body p,.ab-txt p{font-size:clamp(15.5px,1.15vw,17px);font-weight:400;color:rgba(231,226,217,.9)}
 .terms dd{font-size:clamp(15px,1.05vw,16px);font-weight:400;color:rgba(231,226,217,.88)}
@@ -1051,6 +1055,7 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
   .js .qz>li.is-cur{grid-template-columns:minmax(0,1fr);grid-template-areas:"hd" "fig" "ct";min-height:0;row-gap:22px}
   .js .qz figure{justify-content:flex-start}
   .js .qz figure img{max-height:44vh}
+  .js .qz figure img[style*="--ir"]{width:min(100%,var(--iw),calc(44vh * var(--ir)))}
   .qz-ct{padding-top:0}
   .qz-no i,.qz-no b{font-size:clamp(60px,17vw,90px)}
 }
@@ -1099,10 +1104,11 @@ footer .f-copy{display:block;margin:0;font-family:var(--en);font-size:clamp(.52r
    どちらも画像そのものには何もしない（色も形も変えない）。現れ終われば元の姿のまま
    ここに置くのは、上の「動きを減らす設定」の決まりより後にして、そちらに上書きされないようにするため
 ════════════════════════════════════════ */
-.scr{display:inline-block;text-align:center;white-space:pre;text-indent:0}
-/* 手直し17：ちらつくあいだも、ページの中身の字は本当の字のまま。記号は data-g から絵として重ねるだけ（字を 0 の大きさにして、記号をもとの大きさで出す） */
-.scr.is-g{font-size:0}
-.scr.is-g::before{content:attr(data-g);font-size:var(--fs);color:#fff;text-shadow:0 0 .14em rgba(255,255,255,.5),0 0 .42em rgba(211,198,181,.8);font-family:"Courier New","MS Gothic",monospace;font-style:normal;font-weight:400}
+.scr{display:inline-block;position:relative;text-align:center;white-space:pre;text-indent:0}
+/* 手直し17：ちらつくあいだも、ページの中身の字は本当の字のまま。記号は data-g から絵として重ねるだけ。
+   手直し22：本当の字は見えなくするだけで、大きさはそのまま残す（記号の書体で行の高さが3pxほど変わり、ページ全体を測りなおしてカクついていたため）。記号は字の上に浮かべる */
+.scr.is-g{color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0 transparent!important}
+.scr.is-g::before{content:attr(data-g);position:absolute;left:-.5em;right:-.5em;top:50%;transform:translateY(-50%);line-height:1;text-align:center;font-size:inherit;color:#fff;-webkit-text-stroke:0 transparent;text-shadow:0 0 .14em rgba(255,255,255,.5),0 0 .42em rgba(211,198,181,.8);font-family:"Courier New","MS Gothic",monospace;font-style:normal;font-weight:400}
 html.js:not(.hm-w) .hero-name .c{overflow:visible}
 html.js:not(.hm-w) .hero-name .ci{opacity:0;filter:none;transform:translate(var(--sx,0px),var(--sy,0px)) rotate(var(--sr,0deg)) scale(var(--ss,1));transition:transform 1.1s cubic-bezier(.16,1,.3,1),opacity .5s ease-out;transition-delay:0s}
 html.js:not(.hm-w) .hero-name .ci.is-as{opacity:1;transform:none}
@@ -1232,8 +1238,8 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
   <div class="screen" id="screen">
     <!-- 開くたびに、展示を七つ選び、それぞれから一枚（一本）を選ぶ。順番も、映像の場面も変わる。どれも作品や展示の全体が見えるもの -->
     <figure class="sc" data-g="takato" data-dur="7" data-t="《左美都の神話と伝承》" data-s="絵画シリーズ　2025　信州高遠美術館" data-href="works/works-samizu.html" style="--p:50% 22%;--pm:20% 50%">
-      <img data-src="images/next/hero-takato.jpg" data-srcset="images/next/sm/hero-takato.jpg 1200w, images/next/hero-takato.jpg 2400w" width="2400" height="1600" alt="美術館の湾曲した長い壁に沿って続く、横長の油彩">
-      <noscript><img src="images/next/hero-takato.jpg" width="2400" height="1600" alt=""></noscript>
+      <img decoding="async" data-src="images/next/hero-takato.jpg" data-srcset="images/next/sm/hero-takato.jpg 1200w, images/next/hero-takato.jpg 2400w" width="2400" height="1600" alt="美術館の湾曲した長い壁に沿って続く、横長の油彩">
+      <noscript><img decoding="async" src="images/next/hero-takato.jpg" width="2400" height="1600" alt=""></noscript>
     </figure>
     <figure class="sc lb" data-g="nikaho" data-t="《山を、ほどく ― 九十九の礫》" data-s="インスタレーション　2026　わくばにかほ（秋田県）" data-href="pp/263/263-99.html" style="--pm:42% 50%">
       <video data-src="pp/images/img-263/kujuku/film/exhibit-720.mp4" data-seg="247.1-254.6|122.1-129.0|266.1-275.4" data-posters="images/next/hero-v-nk1.jpg|images/next/hero-v-nk2.jpg|images/next/hero-v-nk3.jpg" muted playsinline preload="none" width="1280" height="720" aria-label="赤い光に満ちた部屋。天井に映像が映り、降りた糸と電光の塊が壁ぞいに下がる"></video>
@@ -1242,76 +1248,76 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
       <video data-src="images/mov1.mp4" data-seg="10.9-19.5" data-posters="images/next/hero-v-paint.jpg" muted playsinline preload="none" width="1280" height="720" aria-label="ホールの舞台の床いっぱいに広げた大きな画面に、かがみこんで描く作家"></video>
     </figure>
     <figure class="sc" data-g="mimic" data-dur="7" data-t="《ミミクリ》" data-s="計画　2026　手本として記録した本物の流木" data-href="pp/263/263-M.html" style="--p:50% 36%;--pm:38% 45%">
-      <img data-src="images/next/hero-mimic.jpg" data-srcset="images/next/sm/hero-mimic.jpg 1200w, images/next/hero-mimic.jpg 1920w" width="1920" height="1280" alt="草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物">
+      <img decoding="async" data-src="images/next/hero-mimic.jpg" data-srcset="images/next/sm/hero-mimic.jpg 1200w, images/next/hero-mimic.jpg 1920w" width="1920" height="1280" alt="草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物">
     </figure>
     <figure class="sc" data-g="koumi" data-dur="7" data-t="《二重の遠景》" data-s="油彩・映像・模擬考古資料　2026　小海町高原美術館" data-href="exhibition/koumi2026/ex-koumi2026.html" style="--p:50% 36%;--pm:47% 40%">
-      <img data-src="images/next/hero-koumi.jpg" data-srcset="images/next/sm/hero-koumi.jpg 1200w, images/next/hero-koumi.jpg 2400w" width="2400" height="1600" alt="コンクリートの柱に掛かる油彩と、白い壁のモニター、光の入る展示室">
+      <img decoding="async" data-src="images/next/hero-koumi.jpg" data-srcset="images/next/sm/hero-koumi.jpg 1200w, images/next/hero-koumi.jpg 2400w" width="2400" height="1600" alt="コンクリートの柱に掛かる油彩と、白い壁のモニター、光の入る展示室">
     </figure>
     <figure class="sc" data-g="ina" data-dur="7" data-t="「トライアル・ギャラリー」" data-s="個展　絵画・復元遺物　2023　長野県伊那文化会館" data-href="exhibition/ex-ina.html" style="--p:50% 30%;--pm:4% 50%">
-      <img data-src="images/next/hero-ina.jpg" data-srcset="images/next/sm/hero-ina.jpg 1200w, images/next/hero-ina.jpg 2400w" width="2400" height="1600" alt="壁に並ぶ油彩と、投影された調査の記録、中央のガラスケースに出土品と見立てた遺物を置いた展示室">
+      <img decoding="async" data-src="images/next/hero-ina.jpg" data-srcset="images/next/sm/hero-ina.jpg 1200w, images/next/hero-ina.jpg 2400w" width="2400" height="1600" alt="壁に並ぶ油彩と、投影された調査の記録、中央のガラスケースに出土品と見立てた遺物を置いた展示室">
     </figure>
     <figure class="sc" data-g="takato" data-dur="7" data-t="「ふうけいのまにまに」" data-s="2025　信州高遠美術館" data-href="works/works-samizu.html" style="--p:50% 44%;--pm:40% 50%">
-      <img data-src="images/next/hero-tk1.jpg" data-srcset="images/next/sm/hero-tk1.jpg 1200w, images/next/hero-tk1.jpg 1920w" width="1920" height="1280" alt="天井の照明の下、美術館の長い壁に沿って続く横長の油彩と、中央の展示台">
+      <img decoding="async" data-src="images/next/hero-tk1.jpg" data-srcset="images/next/sm/hero-tk1.jpg 1200w, images/next/hero-tk1.jpg 1920w" width="1920" height="1280" alt="天井の照明の下、美術館の長い壁に沿って続く横長の油彩と、中央の展示台">
     </figure>
     <figure class="sc" data-g="takato" data-dur="7" data-t="「ふうけいのまにまに」" data-s="2025　信州高遠美術館" data-href="works/works-samizu.html" style="--p:50% 42%;--pm:50% 50%">
-      <img data-src="images/next/hero-tk2.jpg" data-srcset="images/next/sm/hero-tk2.jpg 1200w, images/next/hero-tk2.jpg 1920w" width="1920" height="1280" alt="正面の壁いっぱいに続く横長の油彩と、手前に並ぶ腰掛けと展示台">
+      <img decoding="async" data-src="images/next/hero-tk2.jpg" data-srcset="images/next/sm/hero-tk2.jpg 1200w, images/next/hero-tk2.jpg 1920w" width="1920" height="1280" alt="正面の壁いっぱいに続く横長の油彩と、手前に並ぶ腰掛けと展示台">
     </figure>
     <figure class="sc" data-g="takato" data-dur="7" data-t="「ふうけいのまにまに」" data-s="2025　信州高遠美術館" data-href="works/works-samizu.html" style="--p:50% 46%;--pm:55% 50%">
-      <img data-src="images/next/hero-tk3.jpg" data-srcset="images/next/sm/hero-tk3.jpg 1200w, images/next/hero-tk3.jpg 1920w" width="1920" height="1280" alt="左右の壁に横長の油彩が続く、奥行きのある展示室">
+      <img decoding="async" data-src="images/next/hero-tk3.jpg" data-srcset="images/next/sm/hero-tk3.jpg 1200w, images/next/hero-tk3.jpg 1920w" width="1920" height="1280" alt="左右の壁に横長の油彩が続く、奥行きのある展示室">
     </figure>
     <figure class="sc" data-g="takato" data-dur="7" data-t="「ふうけいのまにまに」" data-s="2025　信州高遠美術館" data-href="works/works-samizu.html" style="--p:50% 46%;--pm:50% 50%">
-      <img data-src="images/next/hero-tk4.jpg" data-srcset="images/next/sm/hero-tk4.jpg 1200w, images/next/hero-tk4.jpg 2400w" width="2400" height="1600" alt="両側の壁に横長の油彩が並ぶ、長い展示室を奥まで見通した眺め">
+      <img decoding="async" data-src="images/next/hero-tk4.jpg" data-srcset="images/next/sm/hero-tk4.jpg 1200w, images/next/hero-tk4.jpg 2400w" width="2400" height="1600" alt="両側の壁に横長の油彩が並ぶ、長い展示室を奥まで見通した眺め">
     </figure>
     <figure class="sc" data-g="ina" data-dur="7" data-t="「トライアル・ギャラリー」" data-s="個展　絵画・復元遺物　2023　長野県伊那文化会館" data-href="exhibition/ex-ina.html" style="--p:50% 44%;--pm:50% 50%">
-      <img data-src="images/next/hero-in1.jpg" data-srcset="images/next/sm/hero-in1.jpg 1200w, images/next/hero-in1.jpg 2400w" width="2400" height="1600" alt="ガラスケースに置かれた遺物と、壁に掛かる油彩">
+      <img decoding="async" data-src="images/next/hero-in1.jpg" data-srcset="images/next/sm/hero-in1.jpg 1200w, images/next/hero-in1.jpg 2400w" width="2400" height="1600" alt="ガラスケースに置かれた遺物と、壁に掛かる油彩">
     </figure>
     <figure class="sc" data-g="ina" data-dur="7" data-t="「トライアル・ギャラリー」" data-s="個展　絵画・復元遺物　2023　長野県伊那文化会館" data-href="exhibition/ex-ina.html" style="--p:50% 40%;--pm:55% 50%">
-      <img data-src="images/next/hero-in2.jpg" data-srcset="images/next/sm/hero-in2.jpg 1200w, images/next/hero-in2.jpg 2400w" width="2400" height="1600" alt="横長の油彩と、小さな絵を格子のように並べた壁、手前に並ぶ腰掛け">
+      <img decoding="async" data-src="images/next/hero-in2.jpg" data-srcset="images/next/sm/hero-in2.jpg 1200w, images/next/hero-in2.jpg 2400w" width="2400" height="1600" alt="横長の油彩と、小さな絵を格子のように並べた壁、手前に並ぶ腰掛け">
     </figure>
     <figure class="sc" data-g="ina" data-dur="7" data-t="「トライアル・ギャラリー」" data-s="個展　絵画・復元遺物　2023　長野県伊那文化会館" data-href="exhibition/ex-ina.html" style="--p:50% 44%;--pm:45% 50%">
-      <img data-src="images/next/hero-in3.jpg" data-srcset="images/next/sm/hero-in3.jpg 1200w, images/next/hero-in3.jpg 2400w" width="2400" height="1600" alt="壁に投影された調査の記録と、並んで掛かる油彩、腰掛けの並ぶ展示室">
+      <img decoding="async" data-src="images/next/hero-in3.jpg" data-srcset="images/next/sm/hero-in3.jpg 1200w, images/next/hero-in3.jpg 2400w" width="2400" height="1600" alt="壁に投影された調査の記録と、並んで掛かる油彩、腰掛けの並ぶ展示室">
     </figure>
     <figure class="sc" data-g="nagano" data-dur="7" data-t="「＋覚知ka」" data-s="個展　油彩　2022　長野県立美術館" data-href="exhibition/ex-nagano2022.html" style="--p:50% 32%;--pm:45% 50%">
-      <img data-src="images/next/hero-ng1.jpg" data-srcset="images/next/sm/hero-ng1.jpg 1200w, images/next/hero-ng1.jpg 2400w" width="2400" height="1600" alt="白い壁の角に掛かる縦長の油彩と、奥の壁の一枚">
+      <img decoding="async" data-src="images/next/hero-ng1.jpg" data-srcset="images/next/sm/hero-ng1.jpg 1200w, images/next/hero-ng1.jpg 2400w" width="2400" height="1600" alt="白い壁の角に掛かる縦長の油彩と、奥の壁の一枚">
     </figure>
     <figure class="sc" data-g="nagano" data-dur="7" data-t="「＋覚知ka」" data-s="個展　油彩　2022　長野県立美術館" data-href="exhibition/ex-nagano2022.html" style="--p:50% 32%;--pm:50% 50%">
-      <img data-src="images/next/hero-ng2.jpg" data-srcset="images/next/sm/hero-ng2.jpg 1200w, images/next/hero-ng2.jpg 2400w" width="2400" height="1600" alt="左右の壁に縦長の油彩、奥の壁に横へ連なる油彩が見える展示室">
+      <img decoding="async" data-src="images/next/hero-ng2.jpg" data-srcset="images/next/sm/hero-ng2.jpg 1200w, images/next/hero-ng2.jpg 2400w" width="2400" height="1600" alt="左右の壁に縦長の油彩、奥の壁に横へ連なる油彩が見える展示室">
     </figure>
     <figure class="sc" data-g="nagano" data-dur="7" data-t="「＋覚知ka」" data-s="個展　油彩　2022　長野県立美術館" data-href="exhibition/ex-nagano2022.html" style="--p:50% 34%;--pm:55% 50%">
-      <img data-src="images/next/hero-ng3.jpg" data-srcset="images/next/sm/hero-ng3.jpg 1200w, images/next/hero-ng3.jpg 2400w" width="2400" height="1600" alt="奥の壁の一枚へと続く、油彩の並ぶ細長い展示室">
+      <img decoding="async" data-src="images/next/hero-ng3.jpg" data-srcset="images/next/sm/hero-ng3.jpg 1200w, images/next/hero-ng3.jpg 2400w" width="2400" height="1600" alt="奥の壁の一枚へと続く、油彩の並ぶ細長い展示室">
     </figure>
     <figure class="sc" data-g="bunka" data-dur="7" data-t="「左美都の記憶と地脈」" data-s="個展　2024　北野カルチュラルセンター" data-href="exhibition/ex-bunka.html" style="--p:50% 46%;--pm:50% 50%">
-      <img data-src="images/next/hero-bk1.jpg" data-srcset="images/next/sm/hero-bk1.jpg 1200w, images/next/hero-bk1.jpg 1920w" width="1920" height="1280" alt="磨かれた床に映り込む、壁ぞいに並ぶ油彩と解説の板">
+      <img decoding="async" data-src="images/next/hero-bk1.jpg" data-srcset="images/next/sm/hero-bk1.jpg 1200w, images/next/hero-bk1.jpg 1920w" width="1920" height="1280" alt="磨かれた床に映り込む、壁ぞいに並ぶ油彩と解説の板">
     </figure>
     <figure class="sc" data-g="bunka" data-dur="7" data-t="「左美都の記憶と地脈」" data-s="個展　2024　北野カルチュラルセンター" data-href="exhibition/ex-bunka.html" style="--p:50% 50%;--pm:50% 50%">
-      <img data-src="images/next/hero-bk2.jpg" data-srcset="images/next/sm/hero-bk2.jpg 1200w, images/next/hero-bk2.jpg 1920w" width="1920" height="1280" alt="天井の照明に照らされた広い展示室の壁に並ぶ油彩と、中央の長い腰掛け">
+      <img decoding="async" data-src="images/next/hero-bk2.jpg" data-srcset="images/next/sm/hero-bk2.jpg 1200w, images/next/hero-bk2.jpg 1920w" width="1920" height="1280" alt="天井の照明に照らされた広い展示室の壁に並ぶ油彩と、中央の長い腰掛け">
     </figure>
     <figure class="sc" data-g="bunka" data-dur="7" data-t="「左美都の記憶と地脈」" data-s="個展　2024　北野カルチュラルセンター" data-href="exhibition/ex-bunka.html" style="--p:50% 46%;--pm:40% 50%">
-      <img data-src="images/next/hero-bk3.jpg" data-srcset="images/next/sm/hero-bk3.jpg 1200w, images/next/hero-bk3.jpg 1920w" width="1920" height="1280" alt="手前の大きな油彩から奥へと続く、広い展示室">
+      <img decoding="async" data-src="images/next/hero-bk3.jpg" data-srcset="images/next/sm/hero-bk3.jpg 1200w, images/next/hero-bk3.jpg 1920w" width="1920" height="1280" alt="手前の大きな油彩から奥へと続く、広い展示室">
     </figure>
     <figure class="sc" data-g="bunka" data-dur="7" data-t="「左美都の記憶と地脈」" data-s="巡回展　2024　銀座" data-href="exhibition/ex-bunka.html" style="--p:50% 46%;--pm:55% 50%">
-      <img data-src="images/next/hero-bk4.jpg" data-srcset="images/next/sm/hero-bk4.jpg 1200w, images/next/hero-bk4.jpg 1920w" width="1920" height="1280" alt="白い壁の小さな展示室に掛かる大きな油彩と、奥の壁の映像">
+      <img decoding="async" data-src="images/next/hero-bk4.jpg" data-srcset="images/next/sm/hero-bk4.jpg 1200w, images/next/hero-bk4.jpg 1920w" width="1920" height="1280" alt="白い壁の小さな展示室に掛かる大きな油彩と、奥の壁の映像">
     </figure>
     <figure class="sc" data-g="bunka" data-dur="7" data-t="「左美都の記憶と地脈」" data-s="映像インスタレーション　2024　北野カルチュラルセンター" data-href="exhibition/ex-bunka.html" style="--p:50% 56%;--pm:60% 50%">
-      <img data-src="images/next/hero-bk5.jpg" data-srcset="images/next/sm/hero-bk5.jpg 1200w, images/next/hero-bk5.jpg 1920w" width="1920" height="1280" alt="暗い部屋の壁に映る、沢と草むらの映像">
+      <img decoding="async" data-src="images/next/hero-bk5.jpg" data-srcset="images/next/sm/hero-bk5.jpg 1200w, images/next/hero-bk5.jpg 1920w" width="1920" height="1280" alt="暗い部屋の壁に映る、沢と草むらの映像">
     </figure>
     <figure class="sc" data-g="nn" data-dur="7" data-t="「next×N-ART2026」" data-s="グループ展　2026　ホクト文化ホール" data-href="exhibition/ex-nN.html" style="--p:50% 32%;--pm:50% 50%">
-      <img data-src="images/next/hero-nn1.jpg" data-srcset="images/next/sm/hero-nn1.jpg 1200w, images/next/hero-nn1.jpg 2400w" width="2400" height="1600" alt="長い廊下のようなギャラリーの壁に並ぶ、大きな油彩">
+      <img decoding="async" data-src="images/next/hero-nn1.jpg" data-srcset="images/next/sm/hero-nn1.jpg 1200w, images/next/hero-nn1.jpg 2400w" width="2400" height="1600" alt="長い廊下のようなギャラリーの壁に並ぶ、大きな油彩">
     </figure>
     <figure class="sc" data-g="nn" data-dur="7" data-t="「next×N-ART2026」" data-s="グループ展　2026　ホクト文化ホール" data-href="exhibition/ex-nN.html" style="--p:50% 36%;--pm:55% 50%">
-      <img data-src="images/next/hero-nn2.jpg" data-srcset="images/next/sm/hero-nn2.jpg 1200w, images/next/hero-nn2.jpg 2400w" width="2400" height="1600" alt="白い壁に並ぶ大小の油彩と、磨かれた床">
+      <img decoding="async" data-src="images/next/hero-nn2.jpg" data-srcset="images/next/sm/hero-nn2.jpg 1200w, images/next/hero-nn2.jpg 2400w" width="2400" height="1600" alt="白い壁に並ぶ大小の油彩と、磨かれた床">
     </figure>
     <figure class="sc" data-g="koumi" data-dur="7" data-t="《二重の遠景》" data-s="油彩・映像・模擬考古資料　2026　小海町高原美術館" data-href="exhibition/koumi2026/ex-koumi2026.html" style="--p:50% 40%;--pm:30% 50%">
-      <img data-src="images/next/hero-km1.jpg" data-srcset="images/next/sm/hero-km1.jpg 1200w, images/next/hero-km1.jpg 1800w" width="1800" height="1200" alt="コンクリートの柱に掛かる油彩と縦長の油彩、スタンドのモニター、奥の展示室へ続く入口">
+      <img decoding="async" data-src="images/next/hero-km1.jpg" data-srcset="images/next/sm/hero-km1.jpg 1200w, images/next/hero-km1.jpg 1800w" width="1800" height="1200" alt="コンクリートの柱に掛かる油彩と縦長の油彩、スタンドのモニター、奥の展示室へ続く入口">
     </figure>
     <figure class="sc" data-g="koumi" data-dur="7" data-t="《二重の遠景》" data-s="油彩・映像・模擬考古資料　2026　小海町高原美術館" data-href="exhibition/koumi2026/ex-koumi2026.html" style="--p:50% 40%;--pm:78% 50%">
-      <img data-src="images/next/hero-km2.jpg" data-srcset="images/next/sm/hero-km2.jpg 1200w, images/next/hero-km2.jpg 1600w" width="1600" height="1067" alt="大きな窓の光が入る展示室と、コンクリートの壁のモニターに映る映像">
+      <img decoding="async" data-src="images/next/hero-km2.jpg" data-srcset="images/next/sm/hero-km2.jpg 1200w, images/next/hero-km2.jpg 1600w" width="1600" height="1067" alt="大きな窓の光が入る展示室と、コンクリートの壁のモニターに映る映像">
     </figure>
     <figure class="sc" data-g="koumi" data-dur="7" data-t="《二重の遠景》" data-s="油彩・映像・模擬考古資料　2026　小海町高原美術館" data-href="exhibition/koumi2026/ex-koumi2026.html" style="--p:50% 40%;--pm:35% 50%">
-      <img data-src="images/next/hero-km3.jpg" data-srcset="images/next/sm/hero-km3.jpg 1200w, images/next/hero-km3.jpg 1400w" width="1400" height="934" alt="柱に掛かる油彩と、スタンドのモニター、奥へ続く展示室">
+      <img decoding="async" data-src="images/next/hero-km3.jpg" data-srcset="images/next/sm/hero-km3.jpg 1200w, images/next/hero-km3.jpg 1400w" width="1400" height="934" alt="柱に掛かる油彩と、スタンドのモニター、奥へ続く展示室">
     </figure>
     <figure class="sc" data-g="nikaho" data-dur="7" data-t="《山を、ほどく ― 九十九の礫》" data-s="インスタレーション　2026　わくばにかほ（秋田県）" data-href="pp/263/263-99.html" style="--p:50% 50%;--pm:50% 50%">
-      <img data-src="images/next/hero-nk.jpg" data-srcset="images/next/sm/hero-nk.jpg 1200w, images/next/hero-nk.jpg 2400w" width="2400" height="2078" alt="赤い光の暗い部屋。天井から糸が降り、電光の塊が下がる">
+      <img decoding="async" data-src="images/next/hero-nk.jpg" data-srcset="images/next/sm/hero-nk.jpg 1200w, images/next/hero-nk.jpg 2400w" width="2400" height="2078" alt="赤い光の暗い部屋。天井から糸が降り、電光の塊が下がる">
     </figure>
   </div>
   <div class="hero-bar">
@@ -1335,14 +1341,14 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
 <section class="flow" id="band" aria-labelledby="flowH">
   <p class="flow-h" id="flowH">八つの入口<span>写真を選ぶと、その作品へ</span></p>
   <ol class="flow-set">
-    <li class="rv fl paint" style="--x:3;--y:0;--w:29;--a:1;--xm:5;--ym:0;--wm:90;--am:5/4"><a href="#r1"><span class="fl-f"><img src="images/next/ent-mori.jpg" width="1400" height="1031" loading="lazy" alt="白・緑・紺の鋭い筆致が重なりあう、横長の油彩《森》"></span><span class="fl-c"><b>01</b>描画</span></a></li>
-    <li class="rv fl brm" style="--x:36;--y:6;--w:24;--a:4/3;--xm:46;--ym:88;--wm:54;--am:1"><a href="#r2"><span class="fl-f"><img src="pp/images/img-263/hodoku/film-poster.jpg" width="1600" height="900" loading="lazy" alt="《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る"></span><span class="fl-c"><b>02</b>インスタレーション</span></a></li>
-    <li class="rv fl blm" style="--x:62;--y:12;--w:18;--a:3/2;--xm:0;--ym:100;--wm:40;--am:4/5"><a href="#r3"><span class="fl-f"><img src="images/next/sm/hero-mimic.jpg" width="1200" height="800" loading="lazy" alt="草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物"></span><span class="fl-c"><b>03</b>擬態<small>（ミミクリ）</small><em>計画</em></span></a></li>
-    <li class="rv fl" style="--x:84;--y:4;--w:11.5;--a:3/4;--xm:58;--ym:158;--wm:30"><a href="#r4"><span class="fl-f"><img src="images/exhi-koumi2026/photo-earbones.jpg" width="1600" height="1067" loading="lazy" alt="ガラスケースの黒い台に置かれた、模擬考古資料「コウミカワイルカの耳骨」"></span><span class="fl-c"><b>04</b>模擬考古学</span></a></li>
-    <li class="rv fl bl" style="--x:0;--y:37;--w:21;--a:3/2;--xm:5;--ym:166;--wm:44;--am:1"><a href="#r5"><span class="fl-f"><img src="images/exhi-koumi2026/photo-ware-cups.jpg" width="1400" height="934" loading="lazy" alt="木の円卓に並ぶ、筆致の色をまとった五色のカップと器"></span><span class="fl-c"><b>05</b>陶</span></a></li>
-    <li class="rv fl brm" style="--x:25;--y:32.5;--w:18;--a:4/3;--xm:50;--ym:212;--wm:50"><a href="#r6"><span class="fl-f"><img src="images/exhi-koumi2026/photo-video-window.jpg" width="1600" height="1067" loading="lazy" alt="窓側の通路壁に掛けられたモニターに、稲荷神社の参道が映る"></span><span class="fl-c"><b>06</b>映像</span></a></li>
-    <li class="rv fl blm" style="--x:48;--y:34;--w:30;--a:16/9;--xm:0;--ym:258;--wm:62;--am:4/3"><a href="#r7"><span class="fl-f"><img src="images/next/band-stage.jpg" width="1600" height="1067" loading="lazy" alt="ピアノと歌が響く舞台。右手に、描きあげた大きな画面と脚立"></span><span class="fl-c"><b>07</b>ライブペイント</span></a></li>
-    <li class="rv fl" style="--x:87;--y:32.5;--w:8.5;--a:.4622;--xm:72;--ym:270;--wm:22"><a href="#r8"><span class="fl-f"><img src="images/game/screen-rpg.jpg" width="600" height="1298" loading="lazy" alt="RPG「左美都神話」のタイトル画面"></span><span class="fl-c"><b>08</b>ゲーム</span></a></li>
+    <li class="rv fl paint" style="--x:3;--y:0;--w:29;--a:1;--xm:5;--ym:0;--wm:90;--am:5/4"><a href="#r1"><span class="fl-f"><img decoding="async" src="images/next/ent-mori.jpg" width="1400" height="1031" loading="lazy" alt="白・緑・紺の鋭い筆致が重なりあう、横長の油彩《森》"></span><span class="fl-c"><b>01</b>描画</span></a></li>
+    <li class="rv fl brm" style="--x:36;--y:6;--w:24;--a:4/3;--xm:46;--ym:88;--wm:54;--am:1"><a href="#r2"><span class="fl-f"><img decoding="async" src="pp/images/img-263/hodoku/film-poster.jpg" width="1600" height="900" loading="lazy" alt="《山を、ほどく》の部屋。天井から麻糸が降り、赤い電光が灯る"></span><span class="fl-c"><b>02</b>インスタレーション</span></a></li>
+    <li class="rv fl blm" style="--x:62;--y:12;--w:18;--a:3/2;--xm:0;--ym:100;--wm:40;--am:4/5"><a href="#r3"><span class="fl-f"><img decoding="async" src="images/next/sm/hero-mimic.jpg" width="1200" height="800" loading="lazy" alt="草むらに残された、漁具のロープを抱く流木。ミミクリの手本として記録した本物"></span><span class="fl-c"><b>03</b>擬態<small>（ミミクリ）</small><em>計画</em></span></a></li>
+    <li class="rv fl" style="--x:84;--y:4;--w:11.5;--a:3/4;--xm:58;--ym:158;--wm:30"><a href="#r4"><span class="fl-f"><img decoding="async" src="images/exhi-koumi2026/photo-earbones.jpg" width="1600" height="1067" loading="lazy" alt="ガラスケースの黒い台に置かれた、模擬考古資料「コウミカワイルカの耳骨」"></span><span class="fl-c"><b>04</b>模擬考古学</span></a></li>
+    <li class="rv fl bl" style="--x:0;--y:37;--w:21;--a:3/2;--xm:5;--ym:166;--wm:44;--am:1"><a href="#r5"><span class="fl-f"><img decoding="async" src="images/exhi-koumi2026/photo-ware-cups.jpg" width="1400" height="934" loading="lazy" alt="木の円卓に並ぶ、筆致の色をまとった五色のカップと器"></span><span class="fl-c"><b>05</b>陶</span></a></li>
+    <li class="rv fl brm" style="--x:25;--y:32.5;--w:18;--a:4/3;--xm:50;--ym:212;--wm:50"><a href="#r6"><span class="fl-f"><img decoding="async" src="images/exhi-koumi2026/photo-video-window.jpg" width="1600" height="1067" loading="lazy" alt="窓側の通路壁に掛けられたモニターに、稲荷神社の参道が映る"></span><span class="fl-c"><b>06</b>映像</span></a></li>
+    <li class="rv fl blm" style="--x:48;--y:34;--w:30;--a:16/9;--xm:0;--ym:258;--wm:62;--am:4/3"><a href="#r7"><span class="fl-f"><img decoding="async" src="images/next/band-stage.jpg" width="1600" height="1067" loading="lazy" alt="ピアノと歌が響く舞台。右手に、描きあげた大きな画面と脚立"></span><span class="fl-c"><b>07</b>ライブペイント</span></a></li>
+    <li class="rv fl" style="--x:87;--y:32.5;--w:8.5;--a:.4622;--xm:72;--ym:270;--wm:22"><a href="#r8"><span class="fl-f"><img decoding="async" src="images/game/screen-rpg.jpg" width="600" height="1298" loading="lazy" alt="RPG「左美都神話」のタイトル画面"></span><span class="fl-c"><b>08</b>ゲーム</span></a></li>
   </ol>
 </section>
 
@@ -1407,9 +1413,9 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
           <p class="lb-go"><a class="more" href="index-painter.html">画家としての入口へ</a><a class="more" href="https://sh012da.base.shop/" target="_blank" rel="noopener">作品を迎える</a></p>
         </div>
         <ul class="plates">
-          <li class="rv" style="--r:1.358"><a href="index-painter.html#works"><img src="images/next/ent-mori.jpg" width="1400" height="1031" loading="lazy" alt="白・緑・紺の鋭い筆致が重なりあう、横長の油彩《森》"><span class="cap"><b>《森》</b>2025</span></a></li>
-          <li class="rv" style="--r:1.326"><a href="index-painter.html#works"><img src="images/next/cv-hayashi.jpg" srcset="images/next/sm/cv-hayashi.jpg 1200w, images/next/cv-hayashi.jpg 1800w" sizes="(max-width:760px) 92vw, 50vw" width="1800" height="1357" loading="lazy" alt="青・緑・赤の筆致が縦に流れる、二枚組の油彩《林(3)》"><span class="cap"><b>《林(3)》</b>2025</span></a></li>
-          <li class="rv" style="--r:1.5"><a href="index-painter.html#works"><img src="images/next/win-sanmyaku.jpg" srcset="images/next/sm/win-sanmyaku.jpg 1200w, images/next/win-sanmyaku.jpg 1800w" sizes="(max-width:760px) 92vw, 50vw" width="1800" height="1200" loading="lazy" alt="舞台に立てられた、高さ5メートルの油彩《山脈》"><span class="cap"><b>《山脈》</b>2024</span></a></li>
+          <li class="rv" style="--r:1.358"><a href="index-painter.html#works"><img decoding="async" src="images/next/ent-mori.jpg" width="1400" height="1031" loading="lazy" alt="白・緑・紺の鋭い筆致が重なりあう、横長の油彩《森》"><span class="cap"><b>《森》</b>2025</span></a></li>
+          <li class="rv" style="--r:1.326"><a href="index-painter.html#works"><img decoding="async" src="images/next/cv-hayashi.jpg" srcset="images/next/sm/cv-hayashi.jpg 1200w, images/next/cv-hayashi.jpg 1800w" sizes="(max-width:760px) 92vw, 50vw" width="1800" height="1357" loading="lazy" alt="青・緑・赤の筆致が縦に流れる、二枚組の油彩《林(3)》"><span class="cap"><b>《林(3)》</b>2025</span></a></li>
+          <li class="rv" style="--r:1.5"><a href="index-painter.html#works"><img decoding="async" src="images/next/win-sanmyaku.jpg" srcset="images/next/sm/win-sanmyaku.jpg 1200w, images/next/win-sanmyaku.jpg 1800w" sizes="(max-width:760px) 92vw, 50vw" width="1800" height="1200" loading="lazy" alt="舞台に立てられた、高さ5メートルの油彩《山脈》"><span class="cap"><b>《山脈》</b>2024</span></a></li>
         </ul>
       </div>
     </article>
@@ -1427,13 +1433,13 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
           <p class="lb-s">部屋そのものを、作品にする。</p>
           <p class="lb-go"><a class="more" href="pp/263/263-99.html">《山を、ほどく》</a></p>
         </div>
-        <a class="fig rv" href="exhibition/koumi2026/ex-koumi2026.html"><img src="images/next/ent-inst.jpg" width="1400" height="933" loading="lazy" alt="コンクリートの柱と白い壁に掛かる油彩と、壁のモニター"><span class="cap"><b>《二重の遠景》</b>2026　小海町高原美術館</span></a>
+        <a class="fig rv" href="exhibition/koumi2026/ex-koumi2026.html"><img decoding="async" src="images/next/ent-inst.jpg" width="1400" height="933" loading="lazy" alt="コンクリートの柱と白い壁に掛かる油彩と、壁のモニター"><span class="cap"><b>《二重の遠景》</b>2026　小海町高原美術館</span></a>
       </div>
     </article>
 
     <!-- 03 擬態（ミミクリ）：写真を画面いっぱいに -->
     <article class="rm wide-r" id="r3" aria-labelledby="r3t">
-      <a class="wide fig rv" href="pp/263/263-M.html"><img src="images/next/win-mimicry.jpg" width="1264" height="842" loading="lazy" alt="海を望む草地に、漁具のロープを抱く流木がひとつ置かれた設置イメージ" style="--p:52% 58%"><span class="cap"><b>《ミミクリ》</b>計画　2026　にかほ（設置イメージ）</span></a>
+      <a class="wide fig rv" href="pp/263/263-M.html"><img decoding="async" src="images/next/win-mimicry.jpg" width="1264" height="842" loading="lazy" alt="海を望む草地に、漁具のロープを抱く流木がひとつ置かれた設置イメージ" style="--p:52% 58%"><span class="cap"><b>《ミミクリ》</b>計画　2026　にかほ（設置イメージ）</span></a>
       <div class="w-foot">
         <div class="rv">
           <span class="lb-n">03</span>
@@ -1457,22 +1463,22 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
         <p class="qz-score" id="qzScore" aria-live="polite">正解 <b class="tx" id="qzN">0</b> ／ 6</p>
       </div>
       <ul class="qz rv" id="qz">
-        <li data-ans="mimic"><figure><img src="images/exhi-koumi2026/photo-vertebra.jpg" width="1050" height="1400" loading="lazy" alt="白い台の上に置かれた、イルカの脊椎骨"></figure>
+        <li data-ans="mimic"><figure><img decoding="async" src="images/exhi-koumi2026/photo-vertebra.jpg" width="1050" height="1400" loading="lazy" alt="白い台の上に置かれた、イルカの脊椎骨"></figure>
           <p class="qz-t"><span class="nb">海のない町の、</span><span class="nb">イルカの骨</span></p>
           <p class="qz-a">磁土でつくった、模擬考古資料。<br><a href="exhibition/koumi2026/ex-koumi2026-dolphin.html">《コウミカワイルカ》へ</a></p></li>
-        <li data-ans="real"><figure><img src="pp/images/img-263/kujuku/nagareyama.jpg" width="1200" height="800" loading="lazy" alt="田んぼの中に、木々をのせた小山が浮かぶ"></figure>
+        <li data-ans="real"><figure><img decoding="async" src="pp/images/img-263/kujuku/nagareyama.jpg" width="1200" height="800" loading="lazy" alt="田んぼの中に、木々をのせた小山が浮かぶ"></figure>
           <p class="qz-t"><span class="nb">田んぼに浮かぶ、</span><span class="nb">小さな島</span></p>
           <p class="qz-a">象潟の九十九島。鳥海山が崩れてできた、本物の地形。<br><a href="pp/263/263-99.html">《山を、ほどく》へ</a></p></li>
-        <li data-ans="mimic"><figure><img src="images/exhi-koumi2026/photo-excavated.jpg" srcset="images/next/sm/photo-excavated.jpg 1200w, images/exhi-koumi2026/photo-excavated.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="1067" loading="lazy" alt="ガラスケースに並ぶ、古い器と破片"></figure>
+        <li data-ans="mimic"><figure><img decoding="async" src="images/exhi-koumi2026/photo-excavated.jpg" srcset="images/next/sm/photo-excavated.jpg 1200w, images/exhi-koumi2026/photo-excavated.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="1067" loading="lazy" alt="ガラスケースに並ぶ、古い器と破片"></figure>
           <p class="qz-t">旧左美都村の出土品</p>
           <p class="qz-a">出土したことにしてつくった、模擬考古資料。<br><a href="exhibition/koumi2026/ex-koumi2026.html#ware">展示へ</a></p></li>
-        <li data-ans="real"><figure><img src="pp/images/img-263/kujuku/mototaki.jpg" width="1200" height="800" loading="lazy" alt="苔むした岩の下から、白い水が幾筋も湧き出す"></figure>
+        <li data-ans="real"><figure><img decoding="async" src="pp/images/img-263/kujuku/mototaki.jpg" width="1200" height="800" loading="lazy" alt="苔むした岩の下から、白い水が幾筋も湧き出す"></figure>
           <p class="qz-t"><span class="nb">苔むした岩から</span><span class="nb">湧く水</span></p>
           <p class="qz-a">にかほの元滝伏流水。鳥海山の雪が、十〜二十年かけて湧き出す。<br><a href="pp/263/263-99.html">《山を、ほどく》へ</a></p></li>
-        <li data-ans="mimic"><figure><img src="images/exhi-koumi2026/loop-cut03.jpg" width="1000" height="750" loading="lazy" alt="苔と草に覆われた岩肌を映した、古い映像の一場面"></figure>
+        <li data-ans="mimic"><figure><img decoding="async" src="images/exhi-koumi2026/loop-cut03.jpg" width="1000" height="750" loading="lazy" alt="苔と草に覆われた岩肌を映した、古い映像の一場面"></figure>
           <p class="qz-t"><span class="nb">1984年ごろの</span><span class="nb">記録映像</span></p>
           <p class="qz-a">そういう想定でつくった、映像作品。<br><a href="exhibition/koumi2026/ex-koumi2026.html#tv">映像の展示へ</a></p></li>
-        <li data-ans="both"><figure><img src="images/exhi-koumi2026/photo-hayashi.jpg" srcset="images/next/sm/photo-hayashi.jpg 1200w, images/exhi-koumi2026/photo-hayashi.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="1067" loading="lazy" alt="美術館の白い壁に掛かる、青と赤の筆致の油彩"></figure>
+        <li data-ans="both"><figure><img decoding="async" src="images/exhi-koumi2026/photo-hayashi.jpg" srcset="images/next/sm/photo-hayashi.jpg 1200w, images/exhi-koumi2026/photo-hayashi.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="1067" loading="lazy" alt="美術館の白い壁に掛かる、青と赤の筆致の油彩"></figure>
           <p class="qz-t"><span class="nb">左美都（さみず）</span><span class="nb">という土地</span></p>
           <p class="qz-a">三水は実在の地名。左美都は、そこから生まれた架空の風土。<br><a href="works/works-samizu.html">《左美都の神話と伝承》へ</a></p></li>
       </ul>
@@ -1481,7 +1487,7 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
     <!-- 05 陶 ／ 06 映像 -->
     <div class="pair pair-w">
       <article class="rm" id="r5" aria-labelledby="r5t">
-        <a class="fig rv" href="exhibition/koumi2026/ex-koumi2026.html#ware"><img src="images/exhi-koumi2026/photo-ware-bowls.jpg" srcset="images/next/sm/photo-ware-bowls.jpg 1200w, images/exhi-koumi2026/photo-ware-bowls.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="1067" loading="lazy" alt="木の円卓に輪になって並ぶ、色とりどりの筆致の器"></a>
+        <a class="fig rv" href="exhibition/koumi2026/ex-koumi2026.html#ware"><img decoding="async" src="images/exhi-koumi2026/photo-ware-bowls.jpg" srcset="images/next/sm/photo-ware-bowls.jpg 1200w, images/exhi-koumi2026/photo-ware-bowls.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="1067" loading="lazy" alt="木の円卓に輪になって並ぶ、色とりどりの筆致の器"></a>
         <div class="r-lb rv">
           <span class="lb-n">05</span>
           <h3 class="lb-w" id="r5t">陶</h3>
@@ -1491,9 +1497,9 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
       </article>
       <article class="rm lag" id="r6" aria-labelledby="r6t">
         <a class="frames rv" href="exhibition/koumi2026/ex-koumi2026.html#tv">
-          <figure><img src="images/exhi-koumi2026/loop-cut02.jpg" width="1000" height="750" loading="lazy" alt="岩壁の下に建つ、赤い小さな社"></figure>
-          <figure><img src="images/exhi-koumi2026/loop-cut01.jpg" width="1000" height="750" loading="lazy" alt="稲荷神社の幟が立つ、木々のあいだの石段"></figure>
-          <figure><img src="images/exhi-koumi2026/loop-cut04.jpg" width="1000" height="750" loading="lazy" alt="岩壁と木々のあいだの社"></figure>
+          <figure><img decoding="async" src="images/exhi-koumi2026/loop-cut02.jpg" width="1000" height="750" loading="lazy" alt="岩壁の下に建つ、赤い小さな社"></figure>
+          <figure><img decoding="async" src="images/exhi-koumi2026/loop-cut01.jpg" width="1000" height="750" loading="lazy" alt="稲荷神社の幟が立つ、木々のあいだの石段"></figure>
+          <figure><img decoding="async" src="images/exhi-koumi2026/loop-cut04.jpg" width="1000" height="750" loading="lazy" alt="岩壁と木々のあいだの社"></figure>
         </a>
         <div class="r-lb rv">
           <span class="lb-n">06</span>
@@ -1506,7 +1512,7 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
 
     <!-- 07 ライブペイント：舞台の写真を大きく、画面の左の端まで -->
     <article class="rm xl-r" id="r7" aria-labelledby="r7t">
-      <a class="xl fig rv" href="index-profile.html"><img src="images/next/ent-live.jpg" width="1400" height="933" loading="lazy" alt="暗い舞台の上で脚立に乗り、巨大な画面に描く作家" style="--p:45% 50%"></a>
+      <a class="xl fig rv" href="index-profile.html"><img decoding="async" src="images/next/ent-live.jpg" width="1400" height="933" loading="lazy" alt="暗い舞台の上で脚立に乗り、巨大な画面に描く作家" style="--p:45% 50%"></a>
       <div class="r-lb rv">
         <span class="lb-n">07</span>
         <h3 class="lb-w" id="r7t">ライブペイント</h3>
@@ -1517,7 +1523,7 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
 
     <!-- 08 ゲーム：ふたつの画面を、高さをずらして -->
     <article class="rm duo rev gm-r" id="r8" aria-labelledby="r8t">
-      <a class="big phones rv" href="game/g.html" tabindex="-1"><img src="images/game/screen-rpg.jpg" width="600" height="1298" loading="lazy" alt="RPG「左美都神話」のタイトル画面"><img src="images/game/screen-puzzle.jpg" width="600" height="1298" loading="lazy" alt="パズル「左美都村の記憶」のプレイ画面。色の実が並ぶ盤面"></a>
+      <a class="big phones rv" href="game/g.html" tabindex="-1"><img decoding="async" src="images/game/screen-rpg.jpg" width="600" height="1298" loading="lazy" alt="RPG「左美都神話」のタイトル画面"><img decoding="async" src="images/game/screen-puzzle.jpg" width="600" height="1298" loading="lazy" alt="パズル「左美都村の記憶」のプレイ画面。色の実が並ぶ盤面"></a>
       <div class="side">
         <div class="rv">
           <span class="lb-n">08</span>
@@ -1537,10 +1543,10 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
     <h2 class="sr" id="exTitle">展示</h2>
     <div class="mw below">
       <ul class="exc">
-        <li class="rv"><a href="pp/263/263-99.html"><figure><img src="images/next/pp-263-room.jpg" srcset="images/next/sm/pp-263-room.jpg 1200w, images/next/pp-263-room.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="1385" loading="lazy" alt="暗い部屋の天井から麻糸が降り、赤い電光が灯る展示室"></figure><span class="t"><span class="nb">山を、ほどく</span> <span class="nb">― 九十九の礫</span></span><span class="v"><span class="yr">2026</span><span class="nb">わくばにかほ</span></span></a></li>
-        <li class="rv"><a href="exhibition/koumi2026/ex-koumi2026.html"><figure><img src="images/exhi-koumi2026/photo-pillar-both.jpg" width="1000" height="667" loading="lazy" alt="コンクリートの柱の二面に掛かる二点の油彩と、白い壁のモニター"></figure><span class="t">二重の遠景</span><span class="v"><span class="yr">2026</span><span class="nb">小海町高原美術館</span></span></a></li>
-        <li class="rv"><a href="works/works-samizu.html"><figure><img src="images/next/win-hall.jpg" srcset="images/next/sm/win-hall.jpg 1200w, images/next/win-hall.jpg 1800w" sizes="(max-width:760px) 92vw, 50vw" width="1800" height="1200" loading="lazy" alt="美術館の展示室の壁に沿って並ぶ、横長の油彩"></figure><span class="t">ふうけいのまにまに</span><span class="v"><span class="yr">2025</span><span class="nb">信州高遠美術館</span></span></a></li>
-        <li class="rv"><a href="exhibition/ex-bunka.html"><figure><img src="images/next/ex-bunka.jpg" width="1400" height="933" loading="lazy" alt="黒い床の展示室の壁に並ぶ、色鮮やかな油彩"></figure><span class="t"><span class="nb">左美都の</span><span class="nb">記憶と地脈</span></span><span class="v"><span class="yr">2024</span><span class="nb">北野カルチュラルセンター</span></span></a></li>
+        <li class="rv"><a href="pp/263/263-99.html"><figure><img decoding="async" src="images/next/pp-263-room.jpg" srcset="images/next/sm/pp-263-room.jpg 1200w, images/next/pp-263-room.jpg 1600w" sizes="(max-width:760px) 92vw, 50vw" width="1600" height="1385" loading="lazy" alt="暗い部屋の天井から麻糸が降り、赤い電光が灯る展示室"></figure><span class="t"><span class="nb">山を、ほどく</span> <span class="nb">― 九十九の礫</span></span><span class="v"><span class="yr">2026</span><span class="nb">わくばにかほ</span></span></a></li>
+        <li class="rv"><a href="exhibition/koumi2026/ex-koumi2026.html"><figure><img decoding="async" src="images/exhi-koumi2026/photo-pillar-both.jpg" width="1000" height="667" loading="lazy" alt="コンクリートの柱の二面に掛かる二点の油彩と、白い壁のモニター"></figure><span class="t">二重の遠景</span><span class="v"><span class="yr">2026</span><span class="nb">小海町高原美術館</span></span></a></li>
+        <li class="rv"><a href="works/works-samizu.html"><figure><img decoding="async" src="images/next/win-hall.jpg" srcset="images/next/sm/win-hall.jpg 1200w, images/next/win-hall.jpg 1800w" sizes="(max-width:760px) 92vw, 50vw" width="1800" height="1200" loading="lazy" alt="美術館の展示室の壁に沿って並ぶ、横長の油彩"></figure><span class="t">ふうけいのまにまに</span><span class="v"><span class="yr">2025</span><span class="nb">信州高遠美術館</span></span></a></li>
+        <li class="rv"><a href="exhibition/ex-bunka.html"><figure><img decoding="async" src="images/next/ex-bunka.jpg" width="1400" height="933" loading="lazy" alt="黒い床の展示室の壁に並ぶ、色鮮やかな油彩"></figure><span class="t"><span class="nb">左美都の</span><span class="nb">記憶と地脈</span></span><span class="v"><span class="yr">2024</span><span class="nb">北野カルチュラルセンター</span></span></a></li>
       </ul>
       <button class="mimic mimic-l" id="mimic2" style="right:9%" aria-label="流木" aria-expanded="false" aria-controls="plate2"><svg width="58" height="15" viewBox="0 0 58 15" aria-hidden="true"><defs><linearGradient id="dwG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bab2a6"/><stop offset="1" stop-color="#6c655c"/></linearGradient></defs><ellipse cx="29" cy="13.4" rx="26" ry="1.5" fill="rgba(0,0,0,.45)"/><path d="M1 10.5c6-2.2 12-2.6 18-2.3 4 .2 7-.9 10-2.6l6.5-4.1c.9-.6 1.9.4 1.2 1.2l-4.3 4.3c4.6-.4 9.4.3 14.8 1.6 3.6.9 6.6 1.1 9.4.6.8-.1 1 .9.3 1.2-3.6 1.6-7.6 1.9-12 1.4-5.6-.7-11.2-.4-16.6.6-6.6 1.2-13.6 1.5-21.6.9-.9-.1-1.2-1.2-.2-1.4z" fill="url(#dwG)"/></svg></button>
       <div class="plate" id="plate2" role="note">
@@ -1566,11 +1572,11 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
     </div>
     <div class="pp-cards">
       <a class="pc rv" href="pp/proposals.html#p261">
-        <figure><img src="images/next/pp-261-2.jpg" width="1408" height="768" loading="lazy" alt="霧の森に吊られた帳のあいだで、大人と子どもが布に触れる完成イメージ"></figure>
+        <figure><img decoding="async" src="images/next/pp-261-2.jpg" width="1408" height="768" loading="lazy" alt="霧の森に吊られた帳のあいだで、大人と子どもが布に触れる完成イメージ"></figure>
         <div class="pc-cap"><span class="pc-num">261</span><h3>帳<small>（ヴォーレ）</small></h3><span class="pc-st">計画・実施先募集中</span><span class="pc-im">図は完成イメージ</span><span class="pc-sp">森・水辺・野外／約100㎡（可変）</span></div>
       </a>
       <a class="pc rv" href="pp/proposals.html#p262">
-        <figure><img src="images/next/pp-262-night.jpg" width="1026" height="574" loading="lazy" alt="星空の山を背に、草原に立てた巨大な青い絵画のあいだを人々が歩く夜の展示イメージ"></figure>
+        <figure><img decoding="async" src="images/next/pp-262-night.jpg" width="1026" height="574" loading="lazy" alt="星空の山を背に、草原に立てた巨大な青い絵画のあいだを人々が歩く夜の展示イメージ"></figure>
         <div class="pc-cap"><span class="pc-num">262</span><h3>ASAMA SPECTRUM</h3><span class="pc-st">計画・実施先募集中</span><span class="pc-im">図は完成イメージ</span><span class="pc-sp">滞在制作／横幅4m以上のキャンバス</span></div>
       </a>
     </div>
@@ -1582,7 +1588,7 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
   <div class="wrap">
     <header class="sh"><b>05</b>About<span>プロフィール</span></header>
     <div class="ab below">
-      <figure class="rv"><img src="images/next/profile.jpg" width="599" height="900" loading="lazy" alt="作品の前でマイクを持って話す津田翔一"></figure>
+      <figure class="rv"><img decoding="async" src="images/next/profile.jpg" width="599" height="900" loading="lazy" alt="作品の前でマイクを持って話す津田翔一"></figure>
       <div class="rv">
         <h2 class="ab-name" id="abTitle">津田翔一</h2>
         <p class="ab-en">Tsuda Shoichi</p>
@@ -1702,6 +1708,11 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
 /* 動きを減らす設定なら、ゆっくり小さく（止めはしない）。?motion=full を付けると、ふだんの動きで見られる */
 var REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !document.documentElement.classList.contains('fm');
 var DIG = document.documentElement.classList.contains('dig-ok');
+/* 手直し22：スクロールの位置と画面の高さは、スクロールのたびに一度だけ読み、スクロールに合わせて動く仕掛けみんなで使う。
+   仕掛けごとに読むと、そのたびにページの計算がやり直しになり、スマホでカクついていたため（いちばん先に登録して、いちばん先に読む） */
+window.SY = window.scrollY; window.VH = window.innerHeight;
+window.addEventListener('scroll', function(){ window.SY = window.scrollY; }, { passive:true });
+window.addEventListener('resize', function(){ window.SY = window.scrollY; window.VH = window.innerHeight; });
 /* ── ちらつく字（公開後の手直し12）：一字ずつ、でたらめな記号をちらつかせてから本当の字に定める。
       ちらつくあいだも字の幅は本当の字のまま（まわりの字が動かないように）。記号には〈いと〉にまつわる字もまぜる ── */
 window.SCR = (function(){
@@ -1711,9 +1722,10 @@ window.SCR = (function(){
     o = o || {}; var L = [], t0 = 0, last = 0, iv = o.iv || 50;
     els.forEach(function(e, i){
       var ch = e.textContent; if (!/\S/.test(ch) || ch === '\u00a0') return;
-      var cs = getComputedStyle(e); L.push({ e:e, ch:ch, set:/[^\x00-\x7f]/.test(ch) ? JA : LAT, fs:cs.fontSize, w:parseFloat(cs.width) || e.getBoundingClientRect().width, a:(o.from || 0) + i * (o.gap || 40) + Math.random() * (o.jit || 0) });
+      L.push({ e:e, ch:ch, set:/[^\x00-\x7f]/.test(ch) ? JA : LAT, a:(o.from || 0) + i * (o.gap || 40) + Math.random() * (o.jit || 0) });
     });
-    L.forEach(function(x){ x.e.style.width = x.w + 'px'; x.e.style.setProperty('--fs', x.fs); x.e.setAttribute('data-g', rc(x.set)); x.e.classList.add('scr', 'is-g'); });
+    /* 手直し22：本当の字はそのまま場所をとるので、幅を測って固める必要はない（測るたびにページを計算しなおさずにすむ） */
+    L.forEach(function(x){ x.e.setAttribute('data-g', rc(x.set)); x.e.classList.add('scr', 'is-g'); });
     function f(now){
       if (!t0) t0 = now;
       var t = now - t0, tick = now - last >= iv, live = 0; if (tick) last = now;
@@ -1761,7 +1773,8 @@ window.wave = (function(){
 /* ── nav ── */
 (function(){
   var nav = document.getElementById('nav');
-  function onScroll(){ nav.classList.toggle('is-solid', window.scrollY > 60); }   /* ほかのページと同じく、60px で帯になる */
+  var solid = null;
+  function onScroll(){ var s = window.SY > 60; if (s !== solid){ solid = s; nav.classList.toggle('is-solid', s); } }   /* ほかのページと同じく、60px で帯になる */
   window.addEventListener('scroll', onScroll, { passive:true }); onScroll();
 })();
 
@@ -1992,16 +2005,21 @@ window.FONTS = (function(){
     setTimeout(function(){ window.SCR(role, { gap:150 * R, hold:420 * R, iv:iv, on:as }, function(){ meta.classList.add('is-done'); }); }, 1700 * R);
   }
   /* 字がそろったあと、最初の画面を離れるにつれて、字はそれぞれ少し違う速さで上へ漂う（いちばん速い字でも字の高さの3割ほど） */
-  var K = [], raf = 0, top = document.getElementById('top');
+  var K = [], raf = 0, top = document.getElementById('top'), TH = 1, FS = 100, LP = -1;
+  /* 手直し22：最初の画面の高さと字の大きさは、大きさが変わったときにだけ測る（スクロールのたびに測ると、ページの計算が走ってカクつく）。
+     最初の画面を過ぎたあとは、字を動かさない */
+  function size(){ TH = top.offsetHeight || 1; FS = parseFloat(getComputedStyle(nm).fontSize) || 100; LP = -1; paint(); }
   function paint(){
-    raf = 0; var h = top.offsetHeight || 1, p = Math.min(1, Math.max(0, window.scrollY / h)), fs = parseFloat(getComputedStyle(nm).fontSize) || 100;
-    K.forEach(function(o){ o.c.style.setProperty('--py', (-p * o.k * fs).toFixed(1) + 'px'); });
+    raf = 0; var p = Math.min(1, Math.max(0, window.SY / TH));
+    if (p === LP) return; LP = p;
+    K.forEach(function(o){ o.c.style.setProperty('--py', (-p * o.k * FS).toFixed(1) + 'px'); });
   }
   function drift(){
     var cs = nm.querySelectorAll('.c'), amp = REDUCE ? .4 : 1;
     [].forEach.call(cs, function(c){ K.push({ c:c, k:(.08 + Math.random() * .24) * amp }); });
     window.addEventListener('scroll', function(){ if (!raf) raf = requestAnimationFrame(paint); }, { passive:true });
-    paint();
+    window.addEventListener('sh:layout', size);
+    size();
   }
   window.FONTS.then(function(){ setTimeout(go, 150); });
 })();
@@ -2021,8 +2039,12 @@ window.digIn = function(m){
     clearTimeout(m._dt); m._dt = setTimeout(function(){ m.classList.add('is-done'); }, t * 1000 + 300);
   }
   m._go = false;
-  if (m.tagName !== 'IMG' || (m.complete && m.naturalWidth)) go();
-  else { m.addEventListener('load', go, { once:true }); m.addEventListener('error', go, { once:true }); setTimeout(go, 2500); }
+  /* 手直し22：写真は、ほどき終えて（デコードして）から現れはじめる。ほどくのを待ちながら動かすと、そのあいだ画面が止まってカクつくため */
+  function dec(){ if (m.decode) m.decode().then(go, go); else go(); }
+  if (m.tagName !== 'IMG') go();
+  else if (m.complete && m.naturalWidth) dec();
+  else { m.addEventListener('load', dec, { once:true }); m.addEventListener('error', go, { once:true }); }
+  if (m.tagName === 'IMG') setTimeout(go, 2500);
 };
 (function(){
   /* 部屋の名前は一字ずつ。読み上げは、ひとまとまりのまま */
@@ -2158,7 +2180,8 @@ window.digIn = function(m){
   function ready(sc, cb){
     var m = sc.querySelector('video,img'), done = false;
     function go(){ if (!done){ done = true; cb(); } }
-    if (m.tagName === 'IMG'){ if (m.complete && m.naturalWidth) go(); else { m.addEventListener('load', go, { once:true }); m.addEventListener('error', go, { once:true }); } }
+    /* 手直し22：写真は、ほどき終えて（デコードして）から替える。替わる途中で画面が止まらないように */
+    if (m.tagName === 'IMG'){ var dec = function(){ if (m.decode) m.decode().then(go, go); else go(); }; if (m.complete && m.naturalWidth) dec(); else { m.addEventListener('load', dec, { once:true }); m.addEventListener('error', go, { once:true }); } }
     else {
       /* 選んだ場面の頭まで送り終え、その絵が出せるようになってから映す */
       var chk = function(){ if (m.readyState >= 2 && !m.seeking && Math.abs(m.currentTime - m._a) < 0.6) go(); };
@@ -2513,7 +2536,7 @@ window.digIn = function(m){
     var MM = '<br><a href="pp/263/263-M.html">《ミミクリ》の計画へ</a>';
     function qli(ans, img, t, a){
       var li = document.createElement('li'); li.setAttribute('data-ans', ans);
-      li.innerHTML = '<figure><img loading="lazy" alt=""></figure><p class="qz-t">' + t + '</p><p class="qz-a">' + a + '</p>';
+      li.innerHTML = '<figure><img decoding="async" loading="lazy" alt=""></figure><p class="qz-t">' + t + '</p><p class="qz-a">' + a + '</p>';
       put(li.querySelector('img'), img, '(max-width:760px) 92vw, 50vw'); return li;
     }
     var extra = [
@@ -2720,7 +2743,10 @@ window.digIn = function(m){
   box.parentNode.insertBefore(nav, box.nextSibling);
   var parts = L.map(function(li, k){
     var fig = li.querySelector('figure'), t = li.querySelector('.qz-t'), a = li.querySelector('.qz-a'), ans = li.getAttribute('data-ans');
-    var im = fig.querySelector('img'); if (im) im.classList.add('dg');
+    var im = fig.querySelector('img'); if (im){ im.classList.add('dg');
+      /* 手直し22：写真の幅と縦横の比を入れておき、読み込む前から場所をとる */
+      var iw = +im.getAttribute('width'), ih = +im.getAttribute('height');
+      if (iw && ih){ im.style.setProperty('--iw', iw + 'px'); im.style.setProperty('--ir', (iw / ih).toFixed(4)); } }
     var hd = document.createElement('div'); hd.className = 'qz-hd';
     hd.innerHTML = '<p class="qz-no"><i>Q</i><b>' + (k + 1) + '</b><small>／' + N + '</small></p>';
     hd.appendChild(t);
@@ -2839,7 +2865,7 @@ window.digIn = function(m){
     upd();
   }
   function upd(){
-    raf = 0; var vh = window.innerHeight, mid = window.scrollY + vh / 2;
+    raf = 0; var vh = window.VH, mid = window.SY + vh / 2;
     items.forEach(function(it){
       var d = it.y - mid; if (Math.abs(d) > vh * 1.3) return;
       var t = Math.max(-44, Math.min(44, d * it.sp)) * K;
@@ -2923,7 +2949,7 @@ window.digIn = function(m){
   svg.setAttribute('class', 'ito-svg'); svg.setAttribute('aria-hidden', 'true'); dot.setAttribute('r', '2.4');
   svg.appendChild(path); svg.appendChild(dot); main.insertBefore(svg, main.firstChild);
   var ph1 = Math.random() * 6.283, ph2 = Math.random() * 6.283;
-  var L = 0, LS = [], YS = [], cur = 0, tgt = 0, raf = 0, top0 = 0, ready = false;
+  var L = 0, LS = [], XS = [], YS = [], cur = 0, tgt = 0, raf = 0, top0 = 0, ready = false;
   function sm(t){ return t * t * (3 - 2 * t); }
   function f(n){ return n.toFixed(1); }
   /* 糸は「？」の点から出る。点の中心は、字の箱（Range）の上から 0.79em、中央から 0.0485em 左
@@ -2953,19 +2979,37 @@ window.digIn = function(m){
       x = ex + (x - ex) * sm(Math.min(1, (ey - y) / 650));
       pts.push([x, y]);
     }
-    var dd = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+    /* 手直し22：糸の長さと、長さごとの位置は、ここで曲線を細かく刻んで自分で数える。
+       ブラウザに長い糸の長さを何百回も尋ねると、一回で0.2秒ほど止まり、スクロールがカクついていたため。
+       数えた長さを pathLength として糸に渡すので、のびる量と点の位置は、ずれない */
+    var dd = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]), STEP = 20, px = pts[0][0], py = pts[0][1], acc = 0;
+    LS = [0]; XS = [px]; YS = [py];
     for (i = 0; i < pts.length - 1; i++){
       var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-      dd += 'C' + f(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + f(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + f(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + f(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f(p2[0]) + ' ' + f(p2[1]);
+      var c1x = +f(p1[0] + (p2[0] - p0[0]) / 6), c1y = +f(p1[1] + (p2[1] - p0[1]) / 6), c2x = +f(p2[0] - (p3[0] - p1[0]) / 6), c2y = +f(p2[1] - (p3[1] - p1[1]) / 6), ax = +f(p1[0]), ay = +f(p1[1]), bx = +f(p2[0]), by = +f(p2[1]);
+      dd += 'C' + c1x + ' ' + c1y + ' ' + c2x + ' ' + c2y + ' ' + bx + ' ' + by;
+      for (var s = 1; s <= STEP; s++){
+        var u = s / STEP, v = 1 - u, A = v * v * v, B = 3 * v * v * u, C = 3 * v * u * u, D = u * u * u;
+        var qx = A * ax + B * c1x + C * c2x + D * bx, qy = A * ay + B * c1y + C * c2y + D * by;
+        acc += Math.sqrt((qx - px) * (qx - px) + (qy - py) * (qy - py)); px = qx; py = qy;
+        LS.push(acc); XS.push(qx); YS.push(qy);
+      }
     }
     path.setAttribute('d', dd);
-    L = path.getTotalLength(); LS = []; YS = [];
-    for (i = 0; i <= 300; i++){ var l = L * i / 300; LS.push(l); YS.push(path.getPointAtLength(l).y); }
+    L = acc; path.setAttribute('pathLength', L.toFixed(2));
     path.style.strokeDasharray = L + ' ' + L;
     ready = true; cur = Math.min(cur, L); tgt = lenAt(); paint(); kick();
   }
+  /* 長さ l の所の点（刻んだ表から、二分探しで） */
+  function at(l){
+    var lo = 0, hi = LS.length - 1;
+    if (l <= 0) return [XS[0], YS[0]]; if (l >= LS[hi]) return [XS[hi], YS[hi]];
+    while (hi - lo > 1){ var mid = (lo + hi) >> 1; if (LS[mid] <= l) lo = mid; else hi = mid; }
+    var k = (l - LS[lo]) / ((LS[hi] - LS[lo]) || 1);
+    return [XS[lo] + (XS[hi] - XS[lo]) * k, YS[lo] + (YS[hi] - YS[lo]) * k];
+  }
   function lenAt(){
-    var y = window.scrollY + window.innerHeight * .64 - top0, n = YS.length - 1;
+    var y = window.SY + window.VH * .64 - top0, n = YS.length - 1;
     if (y <= YS[0]) return 0; if (y >= YS[n]) return L;
     var lo = 0, hi = n;
     while (hi - lo > 1){ var mid = (lo + hi) >> 1; if (YS[mid] <= y) lo = mid; else hi = mid; }
@@ -2973,7 +3017,7 @@ window.digIn = function(m){
   }
   function paint(){
     path.style.strokeDashoffset = L - cur;
-    if (cur > 2 && cur < L - 1){ var p = path.getPointAtLength(cur); dot.setAttribute('cx', f(p.x)); dot.setAttribute('cy', f(p.y)); dot.classList.add('on'); }
+    if (cur > 2 && cur < L - 1){ var p = at(cur); dot.setAttribute('cx', f(p[0])); dot.setAttribute('cy', f(p[1])); dot.classList.add('on'); }
     else dot.classList.remove('on');
     ct.classList.toggle('tied', cur >= L - 2);
   }
@@ -3078,20 +3122,27 @@ window.digIn = function(m){
   function grab(q, s){ return [].slice.call(document.querySelectorAll(q)).map(function(e){ return { e:e, s:s }; }); }
   var L = grab('.xl-r>.xl,#r5>.fig,.pp-cards>a:first-child', -1).concat(grab('.duo.rev>.big,#r8>.fig,.pp-cards>a:nth-child(2)', 1));
   var raf = 0;
+  /* 手直し22：写真の位置は、大きさが変わったときにだけ測っておく。スクロールのたびに一枚ずつ測っては動かす、をくり返すと、
+     そのたびにページの計算が走ってカクつくため */
+  function measure(){
+    var sy = window.scrollY;
+    L.forEach(function(it){ var r = it.e.getBoundingClientRect(); it.top = r.top + sy; it.h = r.height; });
+    upd();
+  }
   function upd(){
     raf = 0;
-    var vh = window.innerHeight, off = small.matches ? 0 : Math.min(window.innerWidth * .09, 150) * (REDUCE ? .35 : 1);
+    var vh = window.VH, sy = window.SY, off = small.matches ? 0 : Math.min(window.innerWidth * .09, 150) * (REDUCE ? .35 : 1);
     L.forEach(function(it){
-      var r = it.e.getBoundingClientRect();
-      if (r.bottom < -120 || r.top > vh + 120) return;
-      var p = Math.max(0, Math.min(1, (vh - r.top) / (vh * .7))), k = 1 - Math.pow(1 - p, 3), x = it.s * (1 - k) * off;
+      var top = it.top - sy;
+      if (top + it.h < -120 || top > vh + 120) return;
+      var p = Math.max(0, Math.min(1, (vh - top) / (vh * .7))), k = 1 - Math.pow(1 - p, 3), x = it.s * (1 - k) * off;
       if (it.x === undefined || Math.abs(x - it.x) > .3){ it.x = x; it.e.style.translate = x ? x.toFixed(1) + 'px 0' : ''; }
     });
   }
   function kick(){ if (!raf) raf = requestAnimationFrame(upd); }
   window.addEventListener('scroll', kick, { passive:true });
-  window.addEventListener('sh:layout', kick);
-  kick();
+  window.addEventListener('sh:layout', measure);
+  measure();
 
   var ex = document.querySelector('#exhibitions .exc'); if (!ex) return;
   var nav = document.createElement('div'); nav.className = 'exc-nav';
