@@ -1194,6 +1194,41 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
   html:not(.fm).js .sh:not(.is-in) b{transform:translateX(-8vw)}
   html:not(.fm).js .hero-nw{transform:translateX(10px);transition-duration:1.6s,2s}
 }
+/* ════════════════════════════════════════
+   公開後の手直し24：最初の画面を、一枚の写真に
+   「名前や文字の部分が黒いのがダサい。ここも画像にしつつ、文字はしっかり読めるように。画面をダイナミックに。スマホでも」
+   写真（映像）を最初の画面の上の端から下の端まで、左右いっぱいに敷き、題・名前・お知らせはその上に置く。
+   字を読ませるため、写真の下のほう（床や地面のあたり）にだけ、下から薄れていく炭色の影を敷き、字にも薄い影を添える。
+   写真そのものの色や形は変えない。名前は大きく。進み具合の細い線は、写真の下の縁に置く
+════════════════════════════════════════ */
+.hero{height:100vh;height:100svh;min-height:640px;justify-content:flex-end;--hsh:0 0 1px rgba(14,13,12,.6),0 1px 3px rgba(14,13,12,.5),0 0 18px rgba(14,13,12,.5)}
+.screen{position:absolute;inset:0;z-index:0;flex:none;aspect-ratio:auto;max-height:none}
+/* 影は、字の並ぶところだけに。字の少し上から始まり、字の始まりで .54、下の端で .84。字の量が変わっても（スマホ・お知らせの長さ）字の後ろだけが暗い */
+.hero-txt{position:relative;z-index:4;--ext:clamp(110px,22vh,230px)}
+.hero-txt::before{content:"";position:absolute;left:0;right:0;bottom:0;top:calc(-1 * var(--ext));z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(20,19,17,0) 0,rgba(20,19,17,.18) calc(var(--ext) * .5),rgba(20,19,17,.54) var(--ext),rgba(20,19,17,.7) calc(var(--ext) + (100% - var(--ext)) * .5),rgba(20,19,17,.84) 100%)}
+/* 上の帯の字のために、写真の上の端にも、ごく薄い影を（天井のあたりだけ） */
+.screen::before{content:"";position:absolute;left:0;right:0;top:0;height:clamp(110px,18vh,170px);z-index:4;pointer-events:none;background:linear-gradient(to bottom,rgba(20,19,17,.42),rgba(20,19,17,.16) 55%,rgba(20,19,17,0))}
+.hero>.prog{z-index:5;top:auto;bottom:0;background:rgba(240,236,230,.14)}
+.hero-name{font-size:clamp(64px,min(12.6vw,21vh),250px);text-shadow:0 0 2px rgba(14,13,12,.3),0 2px 34px rgba(14,13,12,.45)}
+:is(.hc-t,.hc-s,.hero-en,.hero-role,.hero-nw time,.hero-nw .hn-tag,.hero-nw .hn-t){text-shadow:var(--hsh)}
+.hc-s,.hero-nw .hn-tag{color:rgba(240,236,230,.86)}
+.hc-s{font-size:13.5px}
+.hc-t{font-size:clamp(15px,1.15vw,17px)}
+.hero-role{color:rgba(240,236,230,.84)}
+.hc-n #hcStop{color:rgba(240,236,230,.75)}
+.hero-nw::after{background:rgba(20,19,17,.28);border-color:rgba(211,198,181,.75)}
+/* 名前が大きくなった分、お知らせを名前の横に置くのは、とても広い画面だけ。それより狭いときは右の列の上 */
+@media (min-width:1300px){ .hero-nw{grid-column:2 / 4;grid-row:1;justify-self:end;align-self:auto;margin:clamp(8px,1.4vh,16px) 0 clamp(16px,2.6vh,30px)} }
+@media (min-width:1680px){ .hero-nw{grid-column:2;grid-row:1 / span 2;align-self:center;margin:0 0 .4em} }
+@media (max-width:760px),(max-aspect-ratio:4/5){
+  .hero{height:auto;min-height:100vh;min-height:100svh;padding-top:clamp(210px,44svh,560px)}
+  .screen{max-height:none}
+  .hero-txt{--ext:clamp(90px,16svh,170px)}
+  .hero-name{font-size:min(19.5vw,128px)}
+}
+@media (max-width:760px) and (max-height:820px){ .screen{max-height:none} .hero{padding-top:clamp(190px,38svh,560px)} }
+@media (max-width:760px) and (max-height:700px){ .screen{max-height:none} .hero{padding-top:clamp(160px,30svh,560px)} }
+@media (max-width:760px) and (max-height:600px){ .screen{max-height:none} }
 </style>
 </head>
 <body>
@@ -1501,8 +1536,8 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
       <img decoding="async" data-src="images/next/mm-f08.jpg" data-srcset="images/next/sm/mm-f08.jpg 1200w, images/next/mm-f08.jpg 1920w" width="1920" height="1280" alt="背の高い草に呑まれかけた小さな祠。ミミクリの採集地">
     </figure>
   </div>
+  <div class="hero-txt">
   <div class="hero-bar">
-    <span class="prog" id="prog" aria-hidden="true"><i></i></span>
     <a class="hc-link" id="hcLink" href="works/works-samizu.html"><span class="hc-t" id="hcT">《左美都の神話と伝承》</span><span class="hc-s" id="hcS"><span class="nb">絵画シリーズ</span>　<span class="nb">2025</span>　<span class="nb">信州高遠美術館</span></span></a>
     <p class="hc-n"><span class="hc-dots" id="hcDots" role="group" aria-label="作品を選ぶ"></span><button type="button" id="hcStop" aria-pressed="false" aria-label="作品の切り替えを止める">❚❚</button></p>
   </div>
@@ -1516,6 +1551,8 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
       <p class="hero-role">美術家</p>
     </div>
   </div>
+  </div>
+  <span class="prog" id="prog" aria-hidden="true"><i></i></span>
 </section>
 
 <!-- ═════════ 八つの入口：動かさない。八枚がひと目で見え、一回押すとその作品の場所へ（写真は開くたびに選び直す） ═════════ -->
