@@ -1214,6 +1214,7 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
 .hc-s,.hero-nw .hn-tag{color:rgba(240,236,230,.86)}
 .hc-s{font-size:13.5px}
 .hc-t{font-size:clamp(15px,1.15vw,17px)}
+.hero .hc-t::after{background:none;text-shadow:var(--hsh)}   /* 矢印の後ろの炭色の箱（下の糸を隠すためのもの）は、写真の上では要らない */
 .hero-role{color:rgba(240,236,230,.84)}
 .hc-n #hcStop{color:rgba(240,236,230,.75)}
 .hero-nw::after{background:rgba(20,19,17,.28);border-color:rgba(211,198,181,.75)}
@@ -1229,9 +1230,34 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
 @media (max-width:760px) and (max-height:820px){ .screen{max-height:none} .hero{padding-top:clamp(190px,38svh,560px)} }
 @media (max-width:760px) and (max-height:700px){ .screen{max-height:none} .hero{padding-top:clamp(160px,30svh,560px)} }
 @media (max-width:760px) and (max-height:600px){ .screen{max-height:none} }
+/* ════════════════════════════════════════
+   公開後の手直し25：下へ進んでも固く見えないように
+   「四角すぎる。背景にうっすら動画を流してもいい。ただし文字の読みやすさは犠牲にしない。画像を四角だけで見せない」
+   1) 背景：ページの後ろに、うっすら映像を流す。訪れるたびに四つのうちの一つ（前の回と同じものは選ばない）：
+        paint 舞台で描く（images/mov1.mp4 の 2.8〜19.5秒。人の顔が映る冒頭は使わない）
+        ito   にかほの展示、赤い糸と灯り（pp/images/img-263/hodoku/film-720.mp4 の 4〜10.8秒と 22〜31.6秒）
+        sora  にかほの展示、天井の映像（kujuku/film/exhibit-720.mp4 の 89〜120秒から、字幕と人の映らないところ）
+        akari にかほの展示、赤い部屋と光る塊（同じ映像の 121〜170秒から、字幕と人の映らないところ）
+      どれも 640px・1MB 以下の繰り返し。人の顔が映らないことを 0.25秒ごとと、その間のコマで確かめた。
+      ?bg=ito のように指定すると、その映像に固定（確かめる用。前の回の記録は変えない）
+      最初の画面を過ぎてから読み込んで現れ、最初の画面にいるあいだは止める。字の読みやすさのため、映像は薄く、上に炭色の幕を重ねる。
+      動きを減らす設定では、半分の速さで流す。回線を節約する設定では流さない
+   2) 写真の形は、四角のまま（丸い形を試したが、ユーザーの「やっぱり四角にもどして」で取りやめ）
+   3) 字や矢印の後ろの炭色の箱（下の糸を隠すためのもの）は、映像の上では箱に見えるので、字のまわりの薄い影に替える
+════════════════════════════════════════ */
+body{background:transparent}   /* 背景の色は html だけに（body に色があると、後ろの映像を覆ってしまう） */
+.bgv{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.8s ease}
+.bgv.is-on{opacity:1}
+.bgv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.15}
+.bgv::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 115% 90% at 50% 46%,rgba(31,30,28,.12) 0%,rgba(31,30,28,.5) 68%,rgba(31,30,28,.8) 100%)}
+a .cap::after,.exc .t:not(:has(>.nb))::after,.exc .t>.nb:last-child::after,.hc-t::after,.pc h3::after,.shop a b::after,.qz-a a::after,.hunt a::after{background:none;text-shadow:0 0 2px var(--bg),0 0 6px var(--bg)}
+.tx{background:none;text-shadow:0 0 1px var(--bg),0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg)}
+.vbtn{background:none;text-shadow:0 0 3px var(--bg),0 0 8px var(--bg)}
 </style>
 </head>
 <body>
+<!-- 手直し25：ページの後ろに、うっすら流れる映像（人の顔の映らないものだけ。訪れるたびに変わる）。最初の画面を過ぎてから読み込んで現れる -->
+<div class="bgv" id="bgv" aria-hidden="true"><video muted loop playsinline disablepictureinpicture preload="none"></video></div>
 
 <!-- ═════════ NAV ═════════ -->
 <header class="nav" id="nav">
@@ -3498,6 +3524,34 @@ window.NEWS_ST = (function(){
     });
   }, { rootMargin:'0px 0px -8% 0px' });
   hs.forEach(function(h){ io.observe(h); });
+})();
+
+/* ── 手直し25：背景にうっすら流れる映像。最初の画面を過ぎてから読み込んで流し、最初の画面にいるあいだと、ほかのタブにいるあいだは止める ── */
+(function(){
+  var box = document.getElementById('bgv'), v = box && box.querySelector('video'), top = document.getElementById('top');
+  if (!v || !top || !('IntersectionObserver' in window)) return;
+  var save = navigator.connection && navigator.connection.saveData, past = false;
+  var slow = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !document.documentElement.classList.contains('fm');
+  // 訪れるたびに、前の回と違う映像を選ぶ
+  var FILMS = ['paint', 'ito', 'sora', 'akari'], last = '', pick;
+  var q = location.search.match(/[?&]bg=(\w+)/);
+  if (q && FILMS.indexOf(q[1]) > -1){ pick = q[1]; }
+  else {
+    try { last = localStorage.getItem('sh01-bgv') || ''; } catch(e){}
+    var pool = FILMS.filter(function(n){ return n !== last; });
+    pick = pool[Math.floor(Math.random() * pool.length)];
+    try { localStorage.setItem('sh01-bgv', pick); } catch(e){}
+  }
+  box.setAttribute('data-film', pick);
+  function play(){ if (save || !past || document.hidden) return; if (!v.src){ v.poster = 'images/next/bg-' + pick + '.jpg'; v.src = 'images/next/bg-' + pick + '.webm'; } v.playbackRate = slow ? .5 : .8; var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+  function stop(){ if (!v.paused) v.pause(); }
+  new IntersectionObserver(function(es){
+    past = es[0].intersectionRatio < .45;
+    box.classList.toggle('is-on', past);
+    if (past) play(); else stop();
+  }, { threshold:[0, .45, 1] }).observe(top);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) stop(); else play(); });
+  v.addEventListener('loadedmetadata', function(){ v.playbackRate = slow ? .5 : .8; });
 })();
 </script>
 </body>
