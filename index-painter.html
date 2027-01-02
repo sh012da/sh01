@@ -376,7 +376,7 @@
     }
     .hero-overlay { position: absolute; inset: 0; z-index: 1;
       background: linear-gradient(to bottom, rgba(10,10,8,0.4), rgba(10,10,8,0.85)); }
-    .hero > *:not(.hero-slideshow):not(.hero-overlay):not(.hero-notice-box):not(.hero-shelf):not(.hero-caption) { position: relative; z-index: 2; }
+    .hero > *:not(.hero-slideshow):not(.hero-overlay):not(.hero-notice-box):not(.hero-shop):not(.hero-caption) { position: relative; z-index: 2; }
 
     @keyframes fadeUp  { from { opacity:0; transform:translateY(24px) scale(0.98); filter: blur(4px); } to { opacity:1; transform:translateY(0) scale(1); filter: blur(0); } }
     @keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
@@ -495,63 +495,21 @@
 
 
     /* ════════════════════════════════════════
-        HERO SHELF（ショップの棚のように絵画が流れる帯）
+        HERO 下端（いま映っている絵の名前と、さりげないショップへの案内）
+        2027-01-02：流れる絵の棚は外した。--shelf-h は下端の余白として残す
     ════════════════════════════════════════ */
-    .hero { --shelf-h: 196px; padding-top: 8.5rem; padding-bottom: calc(var(--shelf-h) + 3rem); }
+    .hero { --shelf-h: 2.6rem; padding-top: 8.5rem; padding-bottom: calc(var(--shelf-h) + 5rem); }
     .hero .hero-title { font-size: clamp(3.5rem, min(10vw, 10.5vh), 7.5rem); margin-bottom: 1.6rem; }
     .hero .hero-sub { margin-bottom: 1.8rem; }
     .hero .hero-body { max-width: 46em; }
     .hero .hero-scroll { display: none; }
-    .hero-shelf {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
-      height: var(--shelf-h);
-      display: flex; flex-direction: column;
-      background: linear-gradient(to bottom, rgba(10,10,8,0) 0%, rgba(10,10,8,0.55) 38%, rgba(10,10,8,0.8) 100%);
-      opacity: 0; animation: fadeIn 1.6s ease 3.2s forwards;
+    .hero-shop {
+      position: absolute; left: clamp(1.5rem, 5vw, 3rem); bottom: 1.4rem; z-index: 3;
+      font-family: var(--jp); font-size: 10.5px; letter-spacing: 0.12em; color: rgba(232,228,219,0.4);
+      text-decoration: none; transition: color 0.4s ease;
+      opacity: 0; animation: fadeIn 1.5s ease 3.8s forwards;
     }
-    .hs-head {
-      display: flex; align-items: center; gap: 1rem;
-      padding: 0 clamp(1.5rem, 5vw, 3rem); margin-bottom: 0.9rem;
-      font-family: var(--en); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
-    }
-    .hs-head-en { color: var(--accent); }
-    .hs-head-line { flex: 1; height: 0.5px; background: rgba(232,228,219,0.14); }
-    .hs-head-link { color: rgba(232,228,219,0.55); text-decoration: none; transition: color 0.4s ease; }
-    .hs-head-link:hover { color: var(--fg); }
-    .hs-viewport {
-      flex: 1; overflow: hidden; position: relative;
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-              mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-    }
-    .hs-track {
-      list-style: none; margin: 0; padding: 0 0 0 1.25rem;
-      display: flex; align-items: flex-end; gap: 1.25rem; width: max-content; height: 100%;
-      animation: shelfScroll var(--shelf-dur, 120s) linear infinite;
-    }
-    .hero-shelf:hover .hs-track, .hero-shelf:focus-within .hs-track { animation-play-state: paused; }
-    @keyframes shelfScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    .hs-item { flex: none; height: 100%; }
-    .hs-item a { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; height: 100%; text-decoration: none; padding-bottom: 1rem; box-sizing: border-box; }
-    .hs-frame {
-      display: block; width: max-content; height: 118px; background: #0e0e0c;
-      padding: 6px; border: 0.5px solid rgba(232,228,219,0.12);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-      transition: transform 0.6s var(--ease-out-back), border-color 0.5s ease, box-shadow 0.5s ease;
-    }
-    .hs-frame img { display: block; height: 100%; width: auto; filter: saturate(0.9) brightness(0.92); transition: filter 0.5s ease; }
-    .hs-item a:hover .hs-frame, .hs-item a:focus-visible .hs-frame {
-      transform: translateY(-8px); border-color: rgba(203,191,176,0.45);
-      box-shadow: 0 18px 36px rgba(0,0,0,0.6);
-    }
-    .hs-item a:hover .hs-frame img, .hs-item a:focus-visible .hs-frame img { filter: none; }
-    .hs-cap { display: flex; gap: 0.6em; align-items: baseline; margin-top: 0.55rem; width: 0; min-width: 100%; }
-    .hs-title {
-      font-family: var(--jp); font-size: 11px; letter-spacing: 0.05em; color: rgba(232,228,219,0.62);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
-      transition: color 0.4s ease;
-    }
-    .hs-size { font-family: var(--en); font-size: 9.5px; letter-spacing: 0.15em; color: rgba(203,191,176,0.55); flex-shrink: 0; }
-    .hs-item a:hover .hs-title { color: var(--fg); }
+    .hero-shop:hover, .hero-shop:focus-visible { color: var(--accent); }
 
     /* いま背景に映っている絵の名前（ショップの看板画像のキャプション風） */
     .hero-caption {
@@ -1512,14 +1470,11 @@
 
       .hero-notice-box { position: relative; bottom: auto; right: auto; align-self: flex-end; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 1.2rem 1.5rem; margin-top: 3rem; width: 100%; max-width: 340px; box-sizing: border-box; }
       .hero-notice-text { white-space: normal; line-height: 1.8; }
-      .hero { --shelf-h: 178px; padding-top: 8rem; padding-bottom: 0; }
+      .hero { padding-top: 8rem; padding-bottom: 3rem; }
       .hero .hero-title { font-size: clamp(3.5rem, 10vw, 7.5rem); }
       .hero-notice-box { max-width: 340px; }
       .hero-caption { display: none; }
-      .hero-shelf { position: relative; left: auto; right: auto; bottom: auto; margin: 2.5rem -1.5rem 0; background: none; }
-      .hs-head { padding: 0 1.5rem; margin-bottom: 0.6rem; }
-      .hs-frame { height: 96px; padding: 5px; }
-      .hs-track { gap: 1rem; padding-left: 1rem; }
+      .hero-shop { position: relative; left: auto; bottom: auto; align-self: flex-end; margin-top: 1.4rem; }
 
       .section { padding: 6rem 1.5rem; }
       
@@ -1615,9 +1570,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .hs-track { animation: none; }
-      .hs-viewport { overflow-x: auto; scrollbar-width: none; }
-      .hs-viewport::-webkit-scrollbar { display: none; }
       .hero-slide { transition: opacity 0.5s ease-in-out; }
       .hero-slide.active { transform: scale(1); transition: opacity 0.5s ease-in-out; }
       .tl-entry { transition: opacity 0.3s ease; }
@@ -1740,7 +1692,7 @@
 
 <section class="hero">
   <div class="hero-slideshow" aria-hidden="true">
-    <img class="hero-slide active" src="images/hero/bg-01.jpg" alt="" data-title="朝焼け" data-size="F100" loading="eager" fetchpriority="high">
+    <img class="hero-slide" data-src="images/hero/bg-01.jpg" alt="" data-title="朝焼け" data-size="F100">
     <img class="hero-slide" data-src="images/hero/bg-02.jpg" alt="" data-title="森 20251217" data-size="F100">
     <img class="hero-slide" data-src="images/hero/bg-03.jpg" alt="" data-title="山脈" data-size="500×600cm">
     <img class="hero-slide" data-src="images/hero/bg-04.jpg" alt="" data-title="今、シリア" data-size="F100">
@@ -1752,6 +1704,37 @@
     <img class="hero-slide" data-src="images/hero/bg-10.jpg" alt="" data-title="into cave" data-size="F15">
     <img class="hero-slide" data-src="images/hero/bg-11.jpg" alt="" data-title="左美都" data-size="F100×3">
     <img class="hero-slide" data-src="images/hero/bg-12.jpg" alt="" data-title="明るい洞窟(3)" data-size="S100">
+    <img class="hero-slide" data-src="images/hero/bg-13.jpg" alt="" data-title="林" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-14.jpg" alt="" data-title="森（川久保沢）" data-size="F6">
+    <img class="hero-slide" data-src="images/hero/bg-15.jpg" alt="" data-title="滝" data-size="F50×2">
+    <img class="hero-slide" data-src="images/hero/bg-16.jpg" alt="" data-title="Náströnd" data-size="F50×3">
+    <img class="hero-slide" data-src="images/hero/bg-17.jpg" alt="" data-title="明るい洞窟" data-size="S100">
+    <img class="hero-slide" data-src="images/hero/bg-18.jpg" alt="" data-title="森（の息吹）(2)" data-size="S100">
+    <img class="hero-slide" data-src="images/hero/bg-19.jpg" alt="" data-title="夕焼け" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-20.jpg" alt="" data-title="上に溶ける…" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-21.jpg" alt="" data-title="うねり" data-size="F50">
+    <img class="hero-slide" data-src="images/hero/bg-22.jpg" alt="" data-title="スイコ(2)" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-23.jpg" alt="" data-title="山の中" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-24.jpg" alt="" data-title="門" data-size="F30">
+    <img class="hero-slide" data-src="images/hero/bg-25.jpg" alt="" data-title="ritornello of bright cave" data-size="F50">
+    <img class="hero-slide" data-src="images/hero/bg-26.jpg" alt="" data-title="Vol'e（ヴォー’レ）" data-size="F60">
+    <img class="hero-slide" data-src="images/hero/bg-27.jpg" alt="" data-title="スズラン" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-28.jpg" alt="" data-title="石筍 20230405" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-29.jpg" alt="" data-title="+覚知ka" data-size="P100">
+    <img class="hero-slide" data-src="images/hero/bg-30.jpg" alt="" data-title="リリス（腰部）" data-size="F50">
+    <img class="hero-slide" data-src="images/hero/bg-31.jpg" alt="" data-title="Dregs（澱）" data-size="P20">
+    <img class="hero-slide" data-src="images/hero/bg-32.jpg" alt="" data-title="岩間「稲荷神社と川の石」" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-33.jpg" alt="" data-title="アケビ（アグライア）" data-size="M100">
+    <img class="hero-slide" data-src="images/hero/bg-34.jpg" alt="" data-title="flow" data-size="P20">
+    <noscript><img class="hero-slide active" src="images/hero/bg-01.jpg" alt=""></noscript>
+    <script>
+      /* 最初の一枚も来るたびに選ぶ（2027-01-02）。選んだ絵だけをすぐ読み込む */
+      (function () {
+        var s = document.querySelectorAll('.hero-slideshow .hero-slide[data-src]'), k = Math.floor(Math.random() * s.length), im = s[k];
+        im.src = im.dataset.src; im.setAttribute('fetchpriority', 'high'); im.classList.add('active');
+        window.HERO_FIRST = k;
+      })();
+    </script>
   </div>
   <div class="hero-overlay"></div>
   <p class="hero-sub">Artist / Painter — Nagano, Japan</p>
@@ -1775,43 +1758,7 @@
 
   <div class="hero-caption" aria-hidden="true"><span class="hero-caption-en">Now Showing</span><span class="hero-caption-title" id="heroCapTitle">朝焼け</span><span class="hero-caption-size" id="heroCapSize">F100</span></div>
 
-  <div class="hero-shelf" aria-label="絵画作品の一部">
-    <div class="hs-head">
-      <span class="hs-head-en">Paintings</span>
-      <span class="hs-head-line" aria-hidden="true"></span>
-      <a class="hs-head-link" href="https://sh012da.base.shop/" target="_blank" rel="noopener noreferrer" data-tooltip="外部サイトが別のタブで開きます。作品やグッズの公式オンラインショップです。">Atelier SH01 →</a>
-    </div>
-    <div class="hs-viewport">
-      <ul class="hs-track" id="heroShelfTrack">
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-01.jpg" alt="スズラン（アプロディーテーの尻臀）" width="289" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">スズラン</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-02.jpg" alt="夕焼け" width="284" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">夕焼け</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-03.jpg" alt="アケビ（アグライア）" width="217" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">アケビ</span><span class="hs-size">M100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-04.jpg" alt="so far" width="363" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">so far</span><span class="hs-size">S100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-05.jpg" alt="リリス（胸部）" width="275" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">リリス</span><span class="hs-size">F50</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-06.jpg" alt="森（川久保沢）" width="464" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">川久保沢</span><span class="hs-size">F6</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-07.jpg" alt="上に溶ける・・・" width="290" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">上に溶ける</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-08.jpg" alt="サイ" width="453" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">サイ</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-09.jpg" alt="うねり" width="275" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">うねり</span><span class="hs-size">F50</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-10.jpg" alt="イワカガミ（エウプロシュネー）" width="211" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">イワカガミ</span><span class="hs-size">M100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-11.jpg" alt="門" width="283" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">門</span><span class="hs-size">F30</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-12.jpg" alt="フジ（藤、夕刻）" width="443" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">フジ</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-13.jpg" alt="森（の息吹）" width="355" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">森（の息吹）</span><span class="hs-size">S100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-14.jpg" alt="海亀" width="525" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">海亀</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-15.jpg" alt="Vol'e（ヴォー’レ）" width="267" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">Vol'e</span><span class="hs-size">F60</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-16.jpg" alt="石筍 20230405" width="245" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">石筍 20230405</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-17.jpg" alt="スイコ（タレイア）" width="241" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">スイコ</span><span class="hs-size">P100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-18.jpg" alt="ルソンカラスアゲハ" width="391" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">ルソンカラスアゲハ</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-19.jpg" alt="ritornello of bright cave (2)" width="282" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">ritornello</span><span class="hs-size">F30</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-20.jpg" alt="Explosion (you are decoy)" width="270" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">Explosion</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-21.jpg" alt="林" width="290" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">林</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-22.jpg" alt="シマウマの親子" width="538" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">シマウマ</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-23.jpg" alt="少年兵（アフリカ）" width="284" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">少年兵</span><span class="hs-size">F25</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-24.jpg" alt="森" width="296" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">森</span><span class="hs-size">F8</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-25.jpg" alt="馬" width="437" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">馬</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-26.jpg" alt="傷(5)" width="466" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">傷(5)</span><span class="hs-size">F6</span></span></a></li>
-      </ul>
-    </div>
-  </div>
+  <a class="hero-shop" href="https://sh012da.base.shop/" target="_blank" rel="noopener noreferrer" data-tooltip="外部サイトが別のタブで開きます。作品やグッズの公式オンラインショップです。">作品販売 Atelier SH01 <span aria-hidden="true">↗</span></a>
 </section>
 
 <section id="works" class="section">
@@ -3160,9 +3107,11 @@ function closeMenu() {
   var cap = document.querySelector('.hero-caption');
   var capTitle = document.getElementById('heroCapTitle');
   var capSize  = document.getElementById('heroCapSize');
-  /* 1枚目は固定、2枚目以降は来るたびに順番を入れ替える */
-  var order = [0].concat(slides.slice(1).map(function (_, i) { return i + 1; })
+  /* 最初の一枚（HTML の中で来るたびに選んだもの）から始めて、残りは来るたびに順番を入れ替える */
+  var first = window.HERO_FIRST || 0;
+  var order = [first].concat(slides.map(function (_, i) { return i; }).filter(function (i) { return i !== first; })
     .sort(function () { return Math.random() - 0.5; }));
+  if (capTitle) { capTitle.textContent = slides[first].dataset.title || ''; capSize.textContent = slides[first].dataset.size || ''; }
   var pos = 0, timer = null;
   function ensure(img) {
     if (img && !img.getAttribute('src') && img.dataset.src) img.src = img.dataset.src;
@@ -3197,24 +3146,6 @@ function closeMenu() {
   document.addEventListener('visibilitychange', function () {
     clearInterval(timer); if (!document.hidden) start();
   });
-})();
-
-/* ════════════════════════════════════════════════════════
-   ヒーローの絵の棚（途切れずに流れるよう、中身を複製してつなぐ）
-════════════════════════════════════════════════════════ */
-(function () {
-  var track = document.getElementById('heroShelfTrack');
-  if (!track) return;
-  var items = Array.from(track.children);
-  /* 並びも来るたびに少し変える */
-  items.sort(function () { return Math.random() - 0.5; }).forEach(function (li) { track.appendChild(li); });
-  items.forEach(function (li) {
-    var c = li.cloneNode(true);
-    c.setAttribute('aria-hidden', 'true');
-    c.querySelector('a').setAttribute('tabindex', '-1');
-    track.appendChild(c);
-  });
-  track.style.setProperty('--shelf-dur', Math.round(items.length * 4.6) + 's');
 })();
 
 /* ════════════════════════════════════════════════════════
