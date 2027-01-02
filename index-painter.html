@@ -376,7 +376,7 @@
     }
     .hero-overlay { position: absolute; inset: 0; z-index: 1;
       background: linear-gradient(to bottom, rgba(10,10,8,0.4), rgba(10,10,8,0.85)); }
-    .hero > *:not(.hero-slideshow):not(.hero-overlay):not(.hero-notice-box):not(.hero-shelf):not(.hero-caption) { position: relative; z-index: 2; }
+    .hero > *:not(.hero-slideshow):not(.hero-overlay):not(.hero-notice-box):not(.hero-shop):not(.hero-caption) { position: relative; z-index: 2; }
 
     @keyframes fadeUp  { from { opacity:0; transform:translateY(24px) scale(0.98); filter: blur(4px); } to { opacity:1; transform:translateY(0) scale(1); filter: blur(0); } }
     @keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
@@ -495,63 +495,21 @@
 
 
     /* ════════════════════════════════════════
-        HERO SHELF（ショップの棚のように絵画が流れる帯）
+        HERO 下端（いま映っている絵の名前と、さりげないショップへの案内）
+        2027-01-02：流れる絵の棚は外した。--shelf-h は下端の余白として残す
     ════════════════════════════════════════ */
-    .hero { --shelf-h: 196px; padding-top: 8.5rem; padding-bottom: calc(var(--shelf-h) + 3rem); }
+    .hero { --shelf-h: 2.6rem; padding-top: 8.5rem; padding-bottom: calc(var(--shelf-h) + 5rem); }
     .hero .hero-title { font-size: clamp(3.5rem, min(10vw, 10.5vh), 7.5rem); margin-bottom: 1.6rem; }
     .hero .hero-sub { margin-bottom: 1.8rem; }
     .hero .hero-body { max-width: 46em; }
     .hero .hero-scroll { display: none; }
-    .hero-shelf {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
-      height: var(--shelf-h);
-      display: flex; flex-direction: column;
-      background: linear-gradient(to bottom, rgba(10,10,8,0) 0%, rgba(10,10,8,0.55) 38%, rgba(10,10,8,0.8) 100%);
-      opacity: 0; animation: fadeIn 1.6s ease 3.2s forwards;
+    .hero-shop {
+      position: absolute; left: clamp(1.5rem, 5vw, 3rem); bottom: 1.4rem; z-index: 3;
+      font-family: var(--jp); font-size: 10.5px; letter-spacing: 0.12em; color: rgba(232,228,219,0.4);
+      text-decoration: none; transition: color 0.4s ease;
+      opacity: 0; animation: fadeIn 1.5s ease 3.8s forwards;
     }
-    .hs-head {
-      display: flex; align-items: center; gap: 1rem;
-      padding: 0 clamp(1.5rem, 5vw, 3rem); margin-bottom: 0.9rem;
-      font-family: var(--en); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
-    }
-    .hs-head-en { color: var(--accent); }
-    .hs-head-line { flex: 1; height: 0.5px; background: rgba(232,228,219,0.14); }
-    .hs-head-link { color: rgba(232,228,219,0.55); text-decoration: none; transition: color 0.4s ease; }
-    .hs-head-link:hover { color: var(--fg); }
-    .hs-viewport {
-      flex: 1; overflow: hidden; position: relative;
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-              mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-    }
-    .hs-track {
-      list-style: none; margin: 0; padding: 0 0 0 1.25rem;
-      display: flex; align-items: flex-end; gap: 1.25rem; width: max-content; height: 100%;
-      animation: shelfScroll var(--shelf-dur, 120s) linear infinite;
-    }
-    .hero-shelf:hover .hs-track, .hero-shelf:focus-within .hs-track { animation-play-state: paused; }
-    @keyframes shelfScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    .hs-item { flex: none; height: 100%; }
-    .hs-item a { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; height: 100%; text-decoration: none; padding-bottom: 1rem; box-sizing: border-box; }
-    .hs-frame {
-      display: block; width: max-content; height: 118px; background: #0e0e0c;
-      padding: 6px; border: 0.5px solid rgba(232,228,219,0.12);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-      transition: transform 0.6s var(--ease-out-back), border-color 0.5s ease, box-shadow 0.5s ease;
-    }
-    .hs-frame img { display: block; height: 100%; width: auto; filter: saturate(0.9) brightness(0.92); transition: filter 0.5s ease; }
-    .hs-item a:hover .hs-frame, .hs-item a:focus-visible .hs-frame {
-      transform: translateY(-8px); border-color: rgba(203,191,176,0.45);
-      box-shadow: 0 18px 36px rgba(0,0,0,0.6);
-    }
-    .hs-item a:hover .hs-frame img, .hs-item a:focus-visible .hs-frame img { filter: none; }
-    .hs-cap { display: flex; gap: 0.6em; align-items: baseline; margin-top: 0.55rem; width: 0; min-width: 100%; }
-    .hs-title {
-      font-family: var(--jp); font-size: 11px; letter-spacing: 0.05em; color: rgba(232,228,219,0.62);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
-      transition: color 0.4s ease;
-    }
-    .hs-size { font-family: var(--en); font-size: 9.5px; letter-spacing: 0.15em; color: rgba(203,191,176,0.55); flex-shrink: 0; }
-    .hs-item a:hover .hs-title { color: var(--fg); }
+    .hero-shop:hover, .hero-shop:focus-visible { color: var(--accent); }
 
     /* いま背景に映っている絵の名前（ショップの看板画像のキャプション風） */
     .hero-caption {
@@ -1512,14 +1470,11 @@
 
       .hero-notice-box { position: relative; bottom: auto; right: auto; align-self: flex-end; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 1.2rem 1.5rem; margin-top: 3rem; width: 100%; max-width: 340px; box-sizing: border-box; }
       .hero-notice-text { white-space: normal; line-height: 1.8; }
-      .hero { --shelf-h: 178px; padding-top: 8rem; padding-bottom: 0; }
+      .hero { padding-top: 8rem; padding-bottom: 3rem; }
       .hero .hero-title { font-size: clamp(3.5rem, 10vw, 7.5rem); }
       .hero-notice-box { max-width: 340px; }
       .hero-caption { display: none; }
-      .hero-shelf { position: relative; left: auto; right: auto; bottom: auto; margin: 2.5rem -1.5rem 0; background: none; }
-      .hs-head { padding: 0 1.5rem; margin-bottom: 0.6rem; }
-      .hs-frame { height: 96px; padding: 5px; }
-      .hs-track { gap: 1rem; padding-left: 1rem; }
+      .hero-shop { position: relative; left: auto; bottom: auto; align-self: flex-end; margin-top: 1.4rem; }
 
       .section { padding: 6rem 1.5rem; }
       
@@ -1615,9 +1570,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .hs-track { animation: none; }
-      .hs-viewport { overflow-x: auto; scrollbar-width: none; }
-      .hs-viewport::-webkit-scrollbar { display: none; }
       .hero-slide { transition: opacity 0.5s ease-in-out; }
       .hero-slide.active { transform: scale(1); transition: opacity 0.5s ease-in-out; }
       .tl-entry { transition: opacity 0.3s ease; }
@@ -1630,7 +1582,7 @@
   </style>
 </head>
 <body class="is-loading" id="top">
-<script src="assets/site-header.js" data-page="painter" data-links="Works>#works|Profile>#profile|News>#news" data-scope="painter" data-hero></script>
+<script src="assets/site-header.js" data-page="painter" data-links="Works>#works|Profile>#profile" data-scope="painter" data-hero></script>
 
 <script>
   (function() {
@@ -1653,7 +1605,6 @@
 <div class="page-nav pc-only" id="page-nav">
   <a href="#works" class="page-nav-dot" data-label="Works"></a>
   <a href="#profile" class="page-nav-dot" data-label="Profile"></a>
-  <a href="#news" class="page-nav-dot" data-label="News"></a>
   <a href="contact.html" class="page-nav-dot" data-label="Contact"></a>
 </div>
 
@@ -1724,7 +1675,6 @@
     </li>
     <li class="sp-only nav-menu-mini"><a href="game/g.html" class="nav-menu-g"><span class="nav-menu-g-mark" aria-hidden="true">G</span>ゲームで遊ぶ<span class="nav-menu-g-en">Games</span><span aria-hidden="true">→</span></a></li>
     <li class="sp-only nav-menu-footer"><span class="nav-menu-footer-text">Tsuda Shoichi</span></li>
-    <li class="pc-only"><a href="#news" onclick="closeMenu()">News</a></li>
     <li class="pc-only"><a href="pp/proposals.html" class="nav-pp" aria-label="PP（Project Proposals／企画提案）">PP<span class="nav-pp-tip" aria-hidden="true">Project Proposals ─ 企画提案</span></a></li>
     <li class="pc-only nav-minor-li">
       <a href="exhibition/ex.html" class="nav-ex" aria-label="EX（Exhibitions／展示記録）">EX<span class="nav-pp-tip nav-ex-tip" aria-hidden="true">Exhibitions ─ 展示記録</span></a>
@@ -1742,7 +1692,7 @@
 
 <section class="hero">
   <div class="hero-slideshow" aria-hidden="true">
-    <img class="hero-slide active" src="images/hero/bg-01.jpg" alt="" data-title="朝焼け" data-size="F100" loading="eager" fetchpriority="high">
+    <img class="hero-slide" data-src="images/hero/bg-01.jpg" alt="" data-title="朝焼け" data-size="F100">
     <img class="hero-slide" data-src="images/hero/bg-02.jpg" alt="" data-title="森 20251217" data-size="F100">
     <img class="hero-slide" data-src="images/hero/bg-03.jpg" alt="" data-title="山脈" data-size="500×600cm">
     <img class="hero-slide" data-src="images/hero/bg-04.jpg" alt="" data-title="今、シリア" data-size="F100">
@@ -1754,6 +1704,37 @@
     <img class="hero-slide" data-src="images/hero/bg-10.jpg" alt="" data-title="into cave" data-size="F15">
     <img class="hero-slide" data-src="images/hero/bg-11.jpg" alt="" data-title="左美都" data-size="F100×3">
     <img class="hero-slide" data-src="images/hero/bg-12.jpg" alt="" data-title="明るい洞窟(3)" data-size="S100">
+    <img class="hero-slide" data-src="images/hero/bg-13.jpg" alt="" data-title="林" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-14.jpg" alt="" data-title="森（川久保沢）" data-size="F6">
+    <img class="hero-slide" data-src="images/hero/bg-15.jpg" alt="" data-title="滝" data-size="F50×2">
+    <img class="hero-slide" data-src="images/hero/bg-16.jpg" alt="" data-title="Náströnd" data-size="F50×3">
+    <img class="hero-slide" data-src="images/hero/bg-17.jpg" alt="" data-title="明るい洞窟" data-size="S100">
+    <img class="hero-slide" data-src="images/hero/bg-18.jpg" alt="" data-title="森（の息吹）(2)" data-size="S100">
+    <img class="hero-slide" data-src="images/hero/bg-19.jpg" alt="" data-title="夕焼け" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-20.jpg" alt="" data-title="上に溶ける…" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-21.jpg" alt="" data-title="うねり" data-size="F50">
+    <img class="hero-slide" data-src="images/hero/bg-22.jpg" alt="" data-title="スイコ(2)" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-23.jpg" alt="" data-title="山の中" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-24.jpg" alt="" data-title="門" data-size="F30">
+    <img class="hero-slide" data-src="images/hero/bg-25.jpg" alt="" data-title="ritornello of bright cave" data-size="F50">
+    <img class="hero-slide" data-src="images/hero/bg-26.jpg" alt="" data-title="Vol'e（ヴォー’レ）" data-size="F60">
+    <img class="hero-slide" data-src="images/hero/bg-27.jpg" alt="" data-title="スズラン" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-28.jpg" alt="" data-title="石筍 20230405" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-29.jpg" alt="" data-title="+覚知ka" data-size="P100">
+    <img class="hero-slide" data-src="images/hero/bg-30.jpg" alt="" data-title="リリス（腰部）" data-size="F50">
+    <img class="hero-slide" data-src="images/hero/bg-31.jpg" alt="" data-title="Dregs（澱）" data-size="P20">
+    <img class="hero-slide" data-src="images/hero/bg-32.jpg" alt="" data-title="岩間「稲荷神社と川の石」" data-size="F100">
+    <img class="hero-slide" data-src="images/hero/bg-33.jpg" alt="" data-title="アケビ（アグライア）" data-size="M100">
+    <img class="hero-slide" data-src="images/hero/bg-34.jpg" alt="" data-title="flow" data-size="P20">
+    <noscript><img class="hero-slide active" src="images/hero/bg-01.jpg" alt=""></noscript>
+    <script>
+      /* 最初の一枚も来るたびに選ぶ（2027-01-02）。選んだ絵だけをすぐ読み込む */
+      (function () {
+        var s = document.querySelectorAll('.hero-slideshow .hero-slide[data-src]'), k = Math.floor(Math.random() * s.length), im = s[k];
+        im.src = im.dataset.src; im.setAttribute('fetchpriority', 'high'); im.classList.add('active');
+        window.HERO_FIRST = k;
+      })();
+    </script>
   </div>
   <div class="hero-overlay"></div>
   <p class="hero-sub">Artist / Painter — Nagano, Japan</p>
@@ -1777,43 +1758,7 @@
 
   <div class="hero-caption" aria-hidden="true"><span class="hero-caption-en">Now Showing</span><span class="hero-caption-title" id="heroCapTitle">朝焼け</span><span class="hero-caption-size" id="heroCapSize">F100</span></div>
 
-  <div class="hero-shelf" aria-label="絵画作品の一部">
-    <div class="hs-head">
-      <span class="hs-head-en">Paintings</span>
-      <span class="hs-head-line" aria-hidden="true"></span>
-      <a class="hs-head-link" href="https://sh012da.base.shop/" target="_blank" rel="noopener noreferrer" data-tooltip="外部サイトが別のタブで開きます。作品やグッズの公式オンラインショップです。">Atelier SH01 →</a>
-    </div>
-    <div class="hs-viewport">
-      <ul class="hs-track" id="heroShelfTrack">
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-01.jpg" alt="スズラン（アプロディーテーの尻臀）" width="289" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">スズラン</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-02.jpg" alt="夕焼け" width="284" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">夕焼け</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-03.jpg" alt="アケビ（アグライア）" width="217" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">アケビ</span><span class="hs-size">M100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-04.jpg" alt="so far" width="363" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">so far</span><span class="hs-size">S100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-05.jpg" alt="リリス（胸部）" width="275" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">リリス</span><span class="hs-size">F50</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-06.jpg" alt="森（川久保沢）" width="464" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">川久保沢</span><span class="hs-size">F6</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-07.jpg" alt="上に溶ける・・・" width="290" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">上に溶ける</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-08.jpg" alt="サイ" width="453" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">サイ</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-09.jpg" alt="うねり" width="275" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">うねり</span><span class="hs-size">F50</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-10.jpg" alt="イワカガミ（エウプロシュネー）" width="211" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">イワカガミ</span><span class="hs-size">M100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-11.jpg" alt="門" width="283" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">門</span><span class="hs-size">F30</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-12.jpg" alt="フジ（藤、夕刻）" width="443" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">フジ</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-13.jpg" alt="森（の息吹）" width="355" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">森（の息吹）</span><span class="hs-size">S100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-14.jpg" alt="海亀" width="525" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">海亀</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-15.jpg" alt="Vol'e（ヴォー’レ）" width="267" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">Vol'e</span><span class="hs-size">F60</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-16.jpg" alt="石筍 20230405" width="245" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">石筍 20230405</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-17.jpg" alt="スイコ（タレイア）" width="241" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">スイコ</span><span class="hs-size">P100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-18.jpg" alt="ルソンカラスアゲハ" width="391" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">ルソンカラスアゲハ</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-19.jpg" alt="ritornello of bright cave (2)" width="282" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">ritornello</span><span class="hs-size">F30</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-20.jpg" alt="Explosion (you are decoy)" width="270" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">Explosion</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-21.jpg" alt="林" width="290" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">林</span><span class="hs-size">F100</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-22.jpg" alt="シマウマの親子" width="538" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">シマウマ</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-23.jpg" alt="少年兵（アフリカ）" width="284" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">少年兵</span><span class="hs-size">F25</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-24.jpg" alt="森" width="296" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">森</span><span class="hs-size">F8</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-25.jpg" alt="馬" width="437" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">馬</span></span></a></li>
-        <li class="hs-item"><a href="works/works.html"><span class="hs-frame"><img src="images/hero/p-26.jpg" alt="傷(5)" width="466" height="360" loading="lazy" decoding="async"></span><span class="hs-cap"><span class="hs-title">傷(5)</span><span class="hs-size">F6</span></span></a></li>
-      </ul>
-    </div>
-  </div>
+  <a class="hero-shop" href="https://sh012da.base.shop/" target="_blank" rel="noopener noreferrer" data-tooltip="外部サイトが別のタブで開きます。作品やグッズの公式オンラインショップです。">作品販売 Atelier SH01 <span aria-hidden="true">↗</span></a>
 </section>
 
 <section id="works" class="section">
@@ -1949,87 +1894,6 @@
   </div>
 </section>
 
-<section class="section" id="news">
-  <p class="section-label reveal">News</p>
-  
-  <div class="news-heading-wrap reveal">
-    <h2 class="section-heading">お知らせ</h2>
-    <a href="https://sh012da.github.io/sh01/index-profile.html#career" class="news-footnote-link">
-      &mdash;&ensp;主要な出来事はプロフィールページの展示履歴（CAREER）等からもアクセスできます
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-    </a>
-  </div>
-  
-  <ul class="news-list">
-    <li class="news-item has-link">
-      <a href="pp/263/263-99.html" class="news-item-link" data-tooltip="「山を、ほどく ― 九十九の礫」特設ページが開きます">
-        <span class="news-date">2026.12.25</span>
-        <div class="news-body"><span class="news-tag">Exhibition</span><br>にかほ芸術登竜紋 2026 の成果展「山を、ほどく ― 九十九の礫」を、12月14日（月）〜20日（日）にわくばにかほ（秋田県にかほ市）で開催しました。ご来場ありがとうございました。</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="https://www.koumi-museum.com/exhibitions/1056/" class="news-item-link" target="_blank" rel="noopener noreferrer" data-tooltip="小海町高原美術館の展覧会詳細ページが開きます">
-        <span class="news-date">2026.09.15</span>
-        <div class="news-body"><span class="news-tag">Exhibition</span><br>小海町高原美術館「View － 風景を考える－アニメーションから絵画・写真・現代美術まで」（2026年9月12日〜11月15日）は、終了しました。ご来場いただいた皆さま、ありがとうございました。</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="https://fwap.info/award/2026/04/" target="_blank" rel="noopener noreferrer" class="news-item-link" data-tooltip="FWAP公式サイトの受賞ページが開きます">
-        <span class="news-date">2026.08.30</span>
-        <div class="news-body"><span class="news-tag">AWARD</span><br>Fukuoka Wall Art Project 2026 にて、油彩作品が「優秀賞」を受賞しました。受賞作品の詳細や審査結果については公式ページよりご覧いただけます。</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="pp/263/263-99.html" class="news-item-link" data-tooltip="「にかほ芸術登竜紋」特設ページが開きます">
-        <span class="news-date">2026.08.24</span>
-        <div class="news-body"><span class="news-tag">PROJECT</span><br>にかほ芸術登竜紋での制作が決定しました（秋田県にかほ市）。特設ページはこちらよりご覧いただけます。（※ページ内容は現段階でのものとなり、進行に応じて変動する場合があります）</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="pp/261.html" class="news-item-link" data-tooltip="「六甲の帳（ヴォーレ）」ページが開きます">
-        <span class="news-date">2026.07.24</span>
-        <div class="news-body"><span class="news-tag">PROJECT PROPOSAL</span><br>「六甲の帳（ヴォーレ）」ページを公開しました。現在、実現に向けて美術館、芸術祭、野外展示などを探しています。展示招致や共同プロジェクトにご興味をお持ちの方は、ぜひお気軽にお問い合わせください。</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="https://sh012da.github.io/sh01/exhibition/ex-ina.html" class="news-item-link" data-tooltip="若手作家公募個展「トライアル・ギャラリー」の展示ページが開きます">
-        <span class="news-date">2026.07.03</span>
-        <div class="news-body"><span class="news-tag">Update</span><br>若手作家公募個展「トライアル・ギャラリー」の展示ページを公開しました。</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="game/g-samizuPUZZLE.html" class="news-item-link" data-tooltip="ブラウザ上で遊べるパズルゲームのページが開きます">
-        <span class="news-date">2026.07.01</span>
-        <div class="news-body"><span class="news-tag">Update</span><br>ゲームを作成しました。「アケビ」の内容におおよそ基づいていたパズルゲームです！ハイスコアやバグを報告してください！</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="game/g-samizuRPG.html" class="news-item-link" data-tooltip="ブラウザ上で遊べるRPGのページが開きます">
-        <span class="news-date">2026.06.29</span>
-        <div class="news-body"><span class="news-tag">Update</span><br>ゲームを作成しました。「左美都の神話と伝承」の内容におおよそ基づいています。ハイスコアやバグを報告してください！</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="https://sh012da.github.io/sh01/exhibition/ex-bunka.html" class="news-item-link" data-tooltip="文化庁メディア芸術クリエイター育成支援事業の展示ページが開きます">
-        <span class="news-date">2026.06.25</span>
-        <div class="news-body"><span class="news-tag">Update</span><br>文化庁メディア芸術クリエイター育成支援事業採択企画の展示ページを公開しました。</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="https://sh012da.github.io/sh01/works/works-samizu.html" class="news-item-link" data-tooltip="グループ展「ふうけいのまにまに」の展示ページが開きます">
-        <span class="news-date">2026.06.23</span>
-        <div class="news-body"><span class="news-tag">Update</span><br>信州高遠美術館で行われたグループ展「ふうけいのまにまに」の展示ページを公開しました。</div>
-      </a>
-    </li>
-    <li class="news-item has-link">
-      <a href="https://sh012da.github.io/sh01/exhibition/ex-nN.html" class="news-item-link" data-tooltip="グループ展「next × N-ART 展」の展示ページが開きます">
-        <span class="news-date">2026.02.10</span>
-        <div class="news-body"><span class="news-tag">Exhibition</span><br>ホクト文化ホール 1 階ギャラリーにて、グループ展「next × N-ART 展」を開催いたしました。</div>
-      </a>
-    </li>
-  </ul>
-</section>
-
 <section class="contact-section section" id="contact">
   <p class="section-label reveal" style="justify-content:center;">Contact</p>
   <h2 class="section-heading reveal">お問い合わせ</h2>
@@ -2041,7 +1905,7 @@
 
 <footer>
   <p class="footer-logo">津田 翔一 / Tsuda Shoichi</p>
-  <p class="footer-copy">© 2026 Tsuda Shoichi. All Rights Reserved.</p>
+  <p class="footer-copy">© 2027 Tsuda Shoichi. All Rights Reserved.</p>
 </footer>
 
 <a href="#top" class="back-to-top" id="backToTop" aria-label="ページ先頭に戻る">
@@ -2214,6 +2078,811 @@ var WORKS_DATA = [
 ];
 
 /* ════════════════════════════════════════════════════════
+   年ごとの入れ替え候補（2027-01-02）
+   各年は WORKS_DATA の一枚と、ここにある同じ年の作品から、訪れるたびに一枚を選んで出す（前回と同じ作品はなるべく避ける）。
+   解説・寸法・リンクも選んだ作品のものに替わる。中身は works/ の各作品ページの年譜から写したもの。画像は images/tl/ の縮小版。
+   WORKS_DATA にない年（2026）は、この一覧の最初の作品を、その年の一枚として足す。
+════════════════════════════════════════════════════════ */
+var WORKS_MORE = {
+ "2026": [
+  {
+   "year": 2026,
+   "series": "森系（シーケンス）",
+   "pageTitle": "森",
+   "titleJa": "林 (3)",
+   "titleEn": "",
+   "spec": "162.1 × 209.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-forest.html#work-hayashi3",
+   "desc": "大型の縦型カンヴァスを連結させた圧倒的なスケール感を持つ大作です。画面の端から端までを一気に貫く長いストロークが、樹皮を流れ落ちる雨水や木立を吹き抜ける風の軌跡を視覚化しています。青と赤の複雑な階調が、静寂の中に潜む森の「息づかい」と空間の奥行きを鑑賞者に迫り出させる、本シリーズの一つの到達点と言える作品です。",
+   "imgWidth": 645,
+   "imgSrc": "images/tl/73cffa5ec4.jpg"
+  },
+  {
+   "year": 2026,
+   "series": "出品作「二重の遠景」",
+   "pageTitle": "二重の遠景",
+   "titleJa": "岩間「稲荷神社と川の石」",
+   "titleEn": "",
+   "spec": "130.3 × 162 cm ／ 油彩・キャンバス",
+   "link": "exhibition/koumi2026/ex-koumi2026.html",
+   "desc": "千曲川を遡って海を目指した「くじらの夫婦」の伝承と、八ヶ岳の崩壊が生んだ湖沼群。崩れ落ちる岩肌を、鋭角的な面で組み直した。",
+   "tooltipText": "小海町高原美術館「View － 風景を考える」の展示記録ページへリンクします。",
+   "imgWidth": 626,
+   "imgSrc": "images/tl/8b0d024674.jpg"
+  }
+ ],
+ "2025": [
+  {
+   "year": 2025,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "明るい洞窟 (3)",
+   "titleEn": "",
+   "spec": "162.1 × 162.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-cave3",
+   "desc": "(2)から続く連作であり、本シリーズの現時点での到達点の一つ。青から緑、そして桃色へと移ろう色彩のスペクトルが、深い闇の奥底で脈打つ生命の胎動を思わせる。絵画の表面から深層へ、そして再び表面へと、鑑賞者の意識を激しく往還させる一枚である。",
+   "imgWidth": 560,
+   "imgSrc": "images/tl/6e8abdc7c3.jpg"
+  },
+  {
+   "year": 2025,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "明るい洞窟 (2)",
+   "titleEn": "",
+   "spec": "162.1 × 162.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-cave2",
+   "desc": "「往路」へと連なる2025年の探求を象徴する一枚。かつての「明るい洞窟」から6年の歳月を経て、内なる空間の解釈はより複雑な光の屈折へと深化正している。画面を構成する青の結晶は、静寂の中にある鋭利な緊張感を孕み、視線を深淵へと引きずり込む。",
+   "imgWidth": 561,
+   "imgSrc": "images/tl/37d470c877.jpg"
+  },
+  {
+   "year": 2025,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "往路（左美都から善光寺平へ）",
+   "titleEn": "",
+   "spec": "162.1 cm × 可変 ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-ouro",
+   "desc": "左美都の谷を発ち、善光寺平へと向かう道行きをそのまま画面の流れに変換した横長の連作。冷たい青と緑が支配する画面の左半分は、深い森と渓流に包まれた往路の入り口の気配を留めている。",
+   "imgWidth": 760,
+   "imgSrc": "images/tl/58ef884ec0.jpg"
+  },
+  {
+   "year": 2025,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "復路（善光寺平から左美都へ）",
+   "titleEn": "",
+   "spec": "162.1 cm × 可変 ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-fukuro",
+   "desc": "「往路」と対をなす本作は、善光寺平から左美都へと戻る帰路を描く。画面は淡く解けるような桃色と白から始まり、進むにつれて鋭く尖った結晶状の青へと姿を変えていく——光に満ちた場所から、再び洞窟の奥深くへ沈んでいく感覚の反転である。",
+   "imgWidth": 760,
+   "imgSrc": "images/tl/68e0b863dd.jpg"
+  },
+  {
+   "year": 2025,
+   "series": "異体系（シーケンス）",
+   "pageTitle": "異体",
+   "titleJa": "スイコ(2)",
+   "titleEn": "",
+   "spec": "162.1 × 130.3 cm ／ 油彩・キャンバス",
+   "link": "works/works-variant.html#work-suiko2",
+   "desc": "2022年に制作された「スイコ（タレイア）」の系譜に連なる2025年の最新作。前作に見られた水面に揺らぐような反映は、ここではより複雑で結晶的な色彩の乱反射へと進化しています。流動する風景のなかに現れる身体的なフォルムは、冷ややかな青と紫のグラデーションに包まれ、有機物と無機物の境界をいっそう曖昧にしています。「異体」シリーズにおける、現時点での新たな視覚言語を示す一枚です。",
+   "imgWidth": 493,
+   "imgSrc": "images/tl/652f88606f.jpg"
+  }
+ ],
+ "2023": [
+  {
+   "year": 2023,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "左美都",
+   "titleEn": "",
+   "spec": "162.1 × 390.9 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-samizu",
+   "desc": "三面のキャンバスを連結し、左美都の地に伝わる神話と地質的記憶を一望のもとに描き出した作品。画面を貫く赤の連なりは、地中に眠る伝承の血脈のように、三つの画面をひとつの物語として繋いでいる。淡いベージュの余白と、内側に押し込められた赤や桃色の塊との対比は、表に語られることのない土地の記憶が、絵画の奥でなお息づいていることを示している。",
+   "imgWidth": 760,
+   "imgSrc": "images/tl/7e14f6cb7c.jpg"
+  }
+ ],
+ "2022": [
+  {
+   "year": 2022,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "+覚知ka",
+   "titleEn": "",
+   "spec": "162.1 × 112.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-kakuchi",
+   "desc": "「覚知」という、知覚がふいに像を結ぶ瞬間を主題とした作品。垂直に伸びる白い形態の連なりは、暗がりの中で何かに気づいた刹那の身体の緊張を思わせる。赤の滴りが縦に走ることで、認識が生まれる以前の混沌と、像として結晶化した後の静けさが、ひとつの画面の中で同時に提示されている。",
+   "imgWidth": 457,
+   "imgSrc": "images/tl/4bbeef4c1b.jpg"
+  },
+  {
+   "year": 2022,
+   "series": "森系（シーケンス）",
+   "pageTitle": "森",
+   "titleJa": "無題",
+   "titleEn": "",
+   "spec": "162.1 × 130.3 cm ／ 油彩・キャンバス",
+   "link": "works/works-forest.html#work-img8731",
+   "desc": "柔らかな光を帯びた有機的な塊が、闇の奥底からうごめくように立ち上がる作品。特定の植物や地形を描いたものではなく、絵の具の物質性と長いストロークの反復の中で生まれました。まるで森林が隠し持つ骨格や内臓のような、生々しくも神聖な気配を孕んでいます。",
+   "imgWidth": 504,
+   "imgSrc": "images/tl/eda6535b13.jpg"
+  },
+  {
+   "year": 2022,
+   "series": "森系（シーケンス）",
+   "pageTitle": "森",
+   "titleJa": "山の中",
+   "titleEn": "",
+   "spec": "162.1 × 130.3 cm ／ 油彩・キャンバス",
+   "link": "works/works-forest.html#work-yamanonaka",
+   "desc": "深い森の奥で交錯する光と影の空間を一度解体し、再構築したかのようなアプローチ。色彩は沈み込み、青と灰色の重厚なマチエールが画面を支配しています。視覚的風景というよりは、山中という「場」が持つ重力や湿度の記憶そのものを定着させる試みです。",
+   "imgWidth": 499,
+   "imgSrc": "images/tl/23e890dde2.jpg"
+  },
+  {
+   "year": 2022,
+   "series": "異体系（シーケンス）",
+   "pageTitle": "異体",
+   "titleJa": "スイコ（タレイア）",
+   "titleEn": "",
+   "spec": "162.1 × 112.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-variant.html#work-suiko",
+   "desc": "ギリシャ神話における喜劇と牧歌を司る女神タレイアの名を冠した本作は、水面に揺らぐ風景の反映と、女性的な身体の柔らかな曲線を重ね合わせています。流動的な筆致は対象の輪郭を意図的に溶かし、鑑賞者の視点の移動によって風景にも人体にも変化する「異体」の性質を強く示しています。画面全体を支配する青と緑が混ざり合う色彩は、生命の源である水を象徴すると同時に、移ろいゆく記憶の曖昧さを表現しているかのようです。",
+   "imgWidth": 457,
+   "imgSrc": "images/tl/772dbc3b7d.jpg"
+  },
+  {
+   "year": 2022,
+   "series": "異体系（シーケンス）",
+   "pageTitle": "異体",
+   "titleJa": "イワカガミ（エウプロシュネー）",
+   "titleEn": "",
+   "spec": "162.1 × 97.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-variant.html#work-iwakagami",
+   "desc": "厳しい自然の中で咲く高山植物のイワカガミと、歓喜の女神エウプロシュネーが結びついた作品です。過酷な環境で可憐な花を咲かせる植物の生命力と、内側から溢れ出るような身体のエネルギーがキャンバス上で共鳴しています。",
+   "imgWidth": 428,
+   "imgSrc": "images/tl/00ac12487d.jpg"
+  },
+  {
+   "year": 2022,
+   "series": "異体系（シーケンス）",
+   "pageTitle": "異体",
+   "titleJa": "アケビ（アグライア）",
+   "titleEn": "",
+   "spec": "162.1 × 97.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-variant.html#work-akebi",
+   "desc": "果実のアケビと、輝きを司る女神アグライアのイメージが交差します。熟して割れた果実の形態は、古来より生命の誕生や肉体の開口部を強く暗示してきました。植物の形態が持つ官能性を風景画の文脈の中に巧みに隠蔽しつつ露呈させています。紫と褐色の深い色調の中で、光を受ける部分だけが滑らかな肌のように輝き、視覚的な触覚性を強く刺激する作品に仕上がっています。",
+   "imgWidth": 434,
+   "imgSrc": "images/tl/53b0a5d6a0.jpg"
+  }
+ ],
+ "2021": [
+  {
+   "year": 2021,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "朝焼け",
+   "titleEn": "",
+   "spec": "130.3 × 162.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-asayake",
+   "desc": "夜の終わりに差し込む最初の光を捉えた一枚。暗がりの底から浮かび上がる黄や紅の帯は、洞窟の内側から外界の気配を初めて感じ取る瞬間のようでもある。「夕焼け」が内へと沈んでいく光であるのに対し、「朝焼け」はそこから再び表層へと立ち上がろうとする光であり、シリーズの中で対をなす一枚として位置づけられる。",
+   "imgWidth": 625,
+   "imgSrc": "images/tl/a7a1199386.jpg"
+  },
+  {
+   "year": 2021,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "水平線",
+   "titleEn": "",
+   "spec": "162.1 × 162.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-suiheisen",
+   "desc": "洞窟の奥から外界を望むように、画面の彼方に水平線が引かれる。内なる暗がりと外の光が、ひとつの地平で接する瞬間を捉えた作品である。視線は深層から表層へ、表層から深層へと往復し続け、絵画そのものが境界=入り口として機能し始める。",
+   "imgWidth": 557,
+   "imgSrc": "images/tl/1b5d09f9f6.jpg"
+  },
+  {
+   "year": 2021,
+   "series": "森系（シーケンス）",
+   "pageTitle": "森",
+   "titleJa": "林 (2)",
+   "titleEn": "",
+   "spec": "130.3 × 162.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-forest.html#work-hayashi2",
+   "desc": "現実の固有色から完全に解放され、森が内包する生命のエネルギーそのものを鮮烈な色彩として抽出した作品です。画面全体を縦に貫くピンクやシアンの長いストロークは、網膜に映る単なる視覚的風景を超え、見る者の神経系に直接訴えかけてくるようなプリミティブな躍動感に満ちています。",
+   "imgWidth": 616,
+   "imgSrc": "images/tl/51b170eb72.jpg"
+  },
+  {
+   "year": 2021,
+   "series": "森系（シーケンス）",
+   "pageTitle": "森",
+   "titleJa": "森（の息吹）(2)",
+   "titleEn": "",
+   "spec": "162.1 × 162.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-forest.html#work-morinoibuki-s100",
+   "desc": "正方形の特異な画面の中で、色彩が渦を巻くように中心へと収束していく力強いコンポジション。端から端へと大胆に伸びる筆致が描くという身体的行為のリズムを刻み、そのままカンヴァス上の「息吹」として結実しています。",
+   "imgWidth": 556,
+   "imgSrc": "images/tl/5efb96dac7.jpg"
+  },
+  {
+   "year": 2021,
+   "series": "森系（シーケンス）",
+   "pageTitle": "森",
+   "titleJa": "森（の息吹）",
+   "titleEn": "",
+   "spec": "130.3 × 162.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-forest.html#work-morinoibuki-yoko",
+   "desc": "森林を単なる自然環境としてではなく、一つの巨大な「胎内」として捉え直した作品です。なめらかで官能的な曲面を持つストロークが絡み合い、画面の奥深くへと視線を誘い込みます。風景画でありながら、脈打つ肉体としての温もりを強く感じさせる仕上がりとなっています。",
+   "imgWidth": 620,
+   "imgSrc": "images/tl/0173f3bac2.jpg"
+  },
+  {
+   "year": 2021,
+   "series": "森系（シーケンス）",
+   "pageTitle": "森",
+   "titleJa": "林 (2)",
+   "titleEn": "",
+   "spec": "162.1 × 130.3 cm ／ 油彩・キャンバス",
+   "link": "works/works-forest.html#work-hayashi-tate",
+   "desc": "白く差し込む光のようなストロークが、木立の隙間を抜ける空気の冷たさと透明感を見事に表現しています。油彩特有の粘り気を残しながらも、上方に向かって薄れていく幹の連なりが、物質の境界が溶けていくような神秘的な空間を創り出しています。",
+   "imgWidth": 502,
+   "imgSrc": "images/tl/054c2bbd2f.jpg"
+  },
+  {
+   "year": 2021,
+   "series": "森系（シーケンス）",
+   "pageTitle": "森",
+   "titleJa": "林",
+   "titleEn": "",
+   "spec": "130.3 × 162.1 cm ／ 油彩・キャンバス",
+   "link": "works/works-forest.html#work-hayashi-yoko",
+   "desc": "水平方向への広がりを意識した構図の中に、縦に貫く長いストロークによる微細な色彩の揺らぎが配置されています。森の中の静寂と、葉擦れの微かなざわめきが共存する世界。幹の集積による光の反射と透過だけで「そこにある空間」の本質を捉えた作品です。",
+   "imgWidth": 627,
+   "imgSrc": "images/tl/0f1b467f11.jpg"
+  }
+ ],
+ "2020": [
+  {
+   "year": 2020,
+   "series": "抽象系（シーケンス）",
+   "pageTitle": "抽象",
+   "titleJa": "flow",
+   "titleEn": "",
+   "spec": "53.0 × 72.7 cm ／ 油彩・キャンバス",
+   "link": "works/works-abstract.html#work-flow",
+   "desc": "絶え間なく流動する意識の表層を捉え、キャンバスの物質空間に定着させる試みです。色彩の有機的な重なりは時間の積層を体現し、生そのものの不可逆な運動性を静かに物語ります。",
+   "imgWidth": 470,
+   "imgSrc": "images/tl/dc789984c7.jpg"
+  },
+  {
+   "year": 2020,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "Vol'e（ヴォー’レ）",
+   "titleEn": "",
+   "spec": "130.3 × 97.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-vole",
+   "desc": "飛翔と落下、上昇と下降が同居する不安定な空間構成。重力から解き放たれたかのような筆致が、洞窟内部の不確かな方向感覚を呼び起こす。",
+   "imgWidth": 482,
+   "imgSrc": "images/tl/0a2ab5625b.jpg"
+  },
+  {
+   "year": 2020,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "Untitled",
+   "titleEn": "",
+   "spec": "50.0 × 65.2 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-untitled",
+   "desc": "小品ながら、画面の中心に据えられた暗部が深い奥行きを生み出す。タイトルを持たないことで、鑑賞者自身の記憶や経験が空洞を満たす余地として残されている。",
+   "imgWidth": 634,
+   "imgSrc": "images/tl/da7b43bd45.jpg"
+  },
+  {
+   "year": 2020,
+   "series": "異体系（シーケンス）",
+   "pageTitle": "異体",
+   "titleJa": "リリス（腰部）",
+   "titleEn": "",
+   "spec": "116.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-variant.html#work-lilith3",
+   "desc": "豊穣や大地のメタファーとして古くから美術史に描かれてきた腰部・骨盤の形態が、ここでは地殻変動による渓谷の地形と重ね合わされています。画面を走るダイナミックな線の流れと、重力に従って滴る絵の具の生々しい痕跡が、生成と崩壊を繰り返す自然のサイクルと肉体の宿命を同時に表現しています。中心に向かって吸い込まれるような力強い構図が特徴的です。",
+   "imgWidth": 490,
+   "imgSrc": "images/tl/271c7f03dd.jpg"
+  },
+  {
+   "year": 2020,
+   "series": "異体系（シーケンス）",
+   "pageTitle": "異体",
+   "titleJa": "リリス（臀部）",
+   "titleEn": "",
+   "spec": "116.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-variant.html#work-lilith1",
+   "desc": "柔らかな曲面と深い影が交差する本作は、風景の中のなだらかな丘陵地帯を思わせると同時に、紛れもない人体のフォルムを鑑賞者に提示しています。光と影の劇的なコントラストが立体感と量感を際立たせ、触れられそうなほどの存在感を放っています。リリス三部作の締めくくりとして、人間が自然の一部であり、また自然そのものが巨大な身体であるという世界観を体現しています。",
+   "imgWidth": 490,
+   "imgSrc": "images/tl/f5f054f399.jpg"
+  }
+ ],
+ "2019": [
+  {
+   "year": 2019,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "ritornello_of_bright_cave",
+   "titleEn": "",
+   "spec": "116.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-ritornello",
+   "desc": "音楽用語「リトルネッロ（反復句）」を借りたタイトルが示す通り、明るい洞窟のモチーフが画面の中で繰り返し回帰する。光の反復は、暗闇の中で確かな道しるべとなる。",
+   "imgWidth": 493,
+   "imgSrc": "images/tl/86927ac2eb.jpg"
+  },
+  {
+   "year": 2019,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "滝",
+   "titleEn": "",
+   "spec": "116.7 × 182.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-taki",
+   "desc": "二面のキャンバスを連ねることで、垂直に落下し続ける水の運動と時間の持続を表現している。流れ落ちる水音は、洞窟の闇の奥へと響き渡る境界の合図でもある。",
+   "imgWidth": 692,
+   "imgSrc": "images/tl/92344dbe79.jpg"
+  }
+ ],
+ "2018": [
+  {
+   "year": 2018,
+   "series": "森系（シーケンス）",
+   "pageTitle": "森",
+   "titleJa": "うねり",
+   "titleEn": "",
+   "spec": "116.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-forest.html#work-uneri",
+   "desc": "「森林」という主題に対する初期のアプローチ。色彩の要素を極限まで削ぎ落とし、モノクロームに近い階調の中で形態の「うねり」そのものに焦点を当てています。後の作品群に繋がる流動的なフォルムの原点とも言える、骨太で力強い筆致が特徴です。",
+   "imgWidth": 489,
+   "imgSrc": "images/tl/415d9546ea.jpg"
+  },
+  {
+   "year": 2018,
+   "series": "異体系（シーケンス）",
+   "pageTitle": "異体",
+   "titleJa": "Náströnd",
+   "titleEn": "",
+   "spec": "116.7 × 290.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-variant.html#work-nastrond",
+   "desc": "北欧神話における「死者の岸辺」を意味するNáströndを主題とした横長の三面構成。漆黒の闇の中に、紫がかった肉体とも風のうねりともつかない有機的な塊が、左から右へと滲み出すように展開していきます。",
+   "imgWidth": 760,
+   "imgSrc": "images/tl/ddca3facbf.jpg"
+  }
+ ],
+ "2017": [
+  {
+   "year": 2017,
+   "series": "洞窟系（シーケンス）",
+   "pageTitle": "洞窟",
+   "titleJa": "門",
+   "titleEn": "",
+   "spec": "91.0 × 72.7 cm ／ 油彩・キャンバス",
+   "link": "works/works-cave.html#work-mon",
+   "desc": "《洞窟》シリーズの起点となる作品の一つ。「門」というモチーフは、内と外、光と闇を分かつ閾そのものを直接的に主題化している。",
+   "imgWidth": 496,
+   "imgSrc": "images/tl/392e8db043.jpg"
+  },
+  {
+   "year": 2017,
+   "series": "難民系（シーケンス）",
+   "pageTitle": "難民",
+   "titleJa": "マリーエレン",
+   "titleEn": "",
+   "spec": "72.7 × 100.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-refugees.html#work-maryellen",
+   "desc": "背を向け、彼方の風景——無数に連なる白いテントの群れ——を見つめるその姿は、語られない無数の物語を内包している。彼女の眼差しが捉えているのは、失われた故郷の記憶か、それとも果てしなく続く仮設の日常か。",
+   "imgWidth": 474,
+   "imgSrc": "images/tl/e4526f872c.jpg"
+  }
+ ],
+ "2016": [
+  {
+   "year": 2016,
+   "series": "抽象系（シーケンス）",
+   "pageTitle": "抽象",
+   "titleJa": "どんど焼き",
+   "titleEn": "",
+   "spec": "72.7 × 60.6 cm ／ 油彩・キャンバス",
+   "link": "works/works-abstract.html#work-dondoyaki",
+   "desc": "土着的な炎の儀礼。闇を焦がす火の粉と、土地の記憶に深く刻まれた祈りのエネルギーを、激しく交差する抽象的なストロークへと昇華させた作品です。",
+   "imgWidth": 612,
+   "imgSrc": "images/tl/04b40d9072.jpg"
+  }
+ ],
+ "2014": [
+  {
+   "year": 2014,
+   "series": "40273系（シーケンス）",
+   "pageTitle": "40273",
+   "titleJa": "セプテンバーLODGE！2014",
+   "titleEn": "September LODGE! 2014",
+   "spec": "53.0 × 53.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-40273.html#work-september-lodge",
+   "desc": "2014年9月27日、秋晴れの空の下で起きた御嶽山の噴火。戦後最悪の火山災害となったこの出来事を伝える信濃毎日新聞の報道写真が、本作の源流となっている。紅葉を楽しむ多くの登山者で賑わっていた山頂のロッジは、突如として降り注いだ火山灰により、一瞬にして灰色の世界へと呑み込まれた。",
+   "imgWidth": 563,
+   "imgSrc": "images/tl/1214ce049c.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "難民系（シーケンス）",
+   "pageTitle": "難民",
+   "titleJa": "「ぜんぶかみさまにいいつけてやるんだから」",
+   "titleEn": "",
+   "spec": "116.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-refugees.html#work-zenbu",
+   "desc": "これは最後の言葉を持つ絵画だ。タイトルそのものが証言であり、遺言だ。3歳の子どもがシリアの戦禍の中で言い残したというこの言葉——「ぜんぶかみさまにいいつけてやるんだから」——を、キャンバスの題として刻んだ。",
+   "imgWidth": 628,
+   "imgSrc": "images/tl/a9665c897a.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(12)（アフリカ）",
+   "titleEn": "",
+   "spec": "80.3 × 65.2 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-12",
+   "desc": "俯きがちに自らの手元を見つめる少年の姿。鮮やかな水色のシャツと対照的に、手にした軍用ライフルの冷たく重い金属の質感が不気味な存在感を放つ。弾倉を確認するような日常的な仕草と、無骨な殺戮の道具が交差する瞬間の、言葉にできない戸惑いと静かな緊張感が精緻に捉えられている。まだあどけない横顔が、戦場の非日常に徐々に侵食されていく過程を証言する一枚だ。",
+   "imgWidth": 503,
+   "imgSrc": "images/tl/2b7b1524c3.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(11)（アフリカ）",
+   "titleEn": "",
+   "spec": "65.2 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-11",
+   "desc": "迷彩服を羽織り、画面の外へと鋭い警戒の視線を送る少年。大人用の軍服は彼の小さな肩にはあまりにも大きく、そのアンバランスさがかえって彼が背負わされた運命の過酷さを浮き彫りにする。引き金にしっかりと添えられた指先と、硬く結ばれた口元。彼がすでに「戦場の一部」として機能させられていることを残酷なまでに告げている。",
+   "imgWidth": 661,
+   "imgSrc": "images/tl/a20187384e.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(10)（ソマリア）",
+   "titleEn": "",
+   "spec": "80.3 × 65.2 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-10",
+   "desc": "両手に異なる二丁の銃を抱え、半裸で顔を激しく歪める少年。重圧に耐えかねて泣き叫んでいるのか、それとも精一杯の威嚇をしているのか。幼い感情の生々しい爆発と、彼を取り巻く圧倒的な暴力の力学が、一枚の絵の中で激しく衝突し、鑑賞者の倫理観を深く揺さぶる。暴力がいかに精神を蹂躙するかを示す痛烈なポートレイトである。",
+   "imgWidth": 628,
+   "imgSrc": "images/tl/f1eedf0ae4.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(9)（ソマリア）",
+   "titleEn": "",
+   "spec": "80.3 × 65.2 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-9",
+   "desc": "地べたに座り込み、自身の体よりもはるかに長い自動小銃を抱え込む少年。泥に汚れた足とスポーツシャツという本来の普段着の姿は、彼らがいるべき「遊び場」の記憶を呼び起こす。戦場の日常がもたらす深い疲弊感と、無垢な子どもらしい無防備さが混在しており、奪われた時間への静かな哀悼を感じさせる作品だ。",
+   "imgWidth": 507,
+   "imgSrc": "images/tl/80a754c9e5.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(8)（シリア）",
+   "titleEn": "",
+   "spec": "80.3 × 65.2 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-8",
+   "desc": "無地のパーカー姿で銃を構える少年の、真っ直ぐでどこか虚無的な眼差し。彼の目に映る世界は、果たしてどのような色をしているのだろうか。感情を読み取らせない静かな瞳の奥に、紛争地で生き抜くための防衛機制と、決定的に失われてしまった無垢の喪失が垣間見える。沈黙が雄弁に語りかけてくる一枚。",
+   "imgWidth": 503,
+   "imgSrc": "images/tl/6f8a0f574f.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(7)（シリア）",
+   "titleEn": "",
+   "spec": "72.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-7",
+   "desc": "重い銃を身体に密着させ、肩越しに振り返るようにこちらを見つめる少年。白く柔らかな輪郭の顔立ちに対し、肩に食い込む黒いスリングと無骨な銃身が極端な異質さを際立たせる。彼らの声なき訴えが、抑制された色彩と静かなトーンの中に響き渡り、鑑賞者に拭い去れない問いを投げかける。",
+   "imgWidth": 625,
+   "imgSrc": "images/tl/34362c722e.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(6)（シリア）",
+   "titleEn": "",
+   "spec": "80.3 × 65.2 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-6",
+   "desc": "黒いキャップと本格的なタクティカルベストに身を包み、視線を遠くへ外す少年。兵士としての装備が整い、大人と同じように「規格化」されるほどに、その内側にいる「子ども」としての個人の輪郭が塗り潰されていく恐怖がある。匿名化される暴力の巨大なシステムに対する、彼自身の静かなる抵抗の証左として描かれている。",
+   "imgWidth": 502,
+   "imgSrc": "images/tl/d78437e60e.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(5)（FSA）",
+   "titleEn": "",
+   "spec": "80.3 × 65.2 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-5",
+   "desc": "鮮烈な衣服の赤と、頭部を包む青。そして顔を覆い隠すように吐き出される、タバコの白い煙。シリアの戦火の中で自由シリア軍（FSA）に身を投じる少年の姿を描いている。大きな銃を抱え、大人びた仕草で紫煙をくゆらせるその姿は、戦禍の日常という不条理に飲み込まれゆく個人の消失を暗示しているかのようで、見る者の胸を強く締め付ける。",
+   "imgWidth": 504,
+   "imgSrc": "images/tl/3b1ed9e964.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(4)（ソマリア）",
+   "titleEn": "",
+   "spec": "72.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-4",
+   "desc": "タバコを深く咥え、無造作に肩に銃を担ぐ少年。大人びた振る舞いを強いられる戦場において、成熟を急かされた精神と、未成熟な身体の危ういバランスが見事に定着されている。どこか遠くを見つめるそのアンニュイな表情と煙の行方は、彼らの未来を覆い隠す紛煙地の不条理そのものを物語っている。",
+   "imgWidth": 630,
+   "imgSrc": "images/tl/d9b5d325b1.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "買い物（少年兵(3)）",
+   "titleEn": "",
+   "spec": "80.3 × 65.2 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-3",
+   "desc": "白いビニール袋を提げ、背中に銃を背負う少年。「買い出し」というごくありふれた平穏な日常の行為と、戦場の象徴である銃が同居する強烈なシュルレアリスム。私たちが目を背けてはならない「狂気が完全に日常化してしまった現実」の歪みを、無駄のない構図で見事に描き出している。",
+   "imgWidth": 500,
+   "imgSrc": "images/tl/e9d71ce2f3.jpg"
+  },
+  {
+   "year": 2014,
+   "series": "少年兵系（シーケンス）",
+   "pageTitle": "少年兵",
+   "titleJa": "少年兵(2)（アフリカ）",
+   "titleEn": "",
+   "spec": "72.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-tiny_soldier.html#work-2",
+   "desc": "強い日差しの中、銃を両手でしっかりと構える少年。鮮やかなシャツの色と、顔に落ちる極端に濃い影のコントラストが、彼を取り巻く過酷な環境を容赦なく暗示する。彼の手は、本来であればまだおもちゃを握るべき大きさのままだ。暴力の被害者であり、同時に加害者にもなり得る少年の悲劇性を浮かび上がらせる。",
+   "imgWidth": 624,
+   "imgSrc": "images/tl/0e0ccdee1e.jpg"
+  }
+ ],
+ "2013": [
+  {
+   "year": 2013,
+   "series": "黒の時代系（シーケンス）",
+   "pageTitle": "黒の時代",
+   "titleJa": "早春圖-改",
+   "titleEn": "",
+   "spec": "194.0 × 130.3 cm ／ 鉛筆・ミクストメディア・パネル",
+   "link": "works/works-black_era.html#work-blk01",
+   "desc": "古典山水画における「早春」という季節の機微を、黒の堆積として描き直す。冬の終わりに兆す気配は、明るさとしてではなく、闇の密度がわずかに緩む瞬間として現れる。",
+   "imgWidth": 457,
+   "imgSrc": "images/tl/8217e653a4.jpg"
+  }
+ ],
+ "2012": [
+  {
+   "year": 2012,
+   "series": "黒の時代系（シーケンス）",
+   "pageTitle": "黒の時代",
+   "titleJa": "くにうみ",
+   "titleEn": "",
+   "spec": "鉛筆・ミクストメディア・パネル",
+   "link": "works/works-black_era.html#work-blk02",
+   "desc": "混沌から秩序が立ち現れる神話の原点。幾重にも塗り重ねられた黒の層の奥底に、物理的な力の衝突と、大地が形成される力強い胎動を記録している。",
+   "imgWidth": 663,
+   "imgSrc": "images/tl/e072fe7f89.jpg"
+  },
+  {
+   "year": 2012,
+   "series": "黒の時代系（シーケンス）",
+   "pageTitle": "黒の時代",
+   "titleJa": "常世の国 - 浦島太郎 -",
+   "titleEn": "",
+   "spec": "鉛筆・ミクストメディア・パネル",
+   "link": "works/works-black_era.html#work-blk03",
+   "desc": "時間を超越した永遠の理想郷、常世。不可逆な時間の流れと人間の記憶の不確かさを、深い沈黙と無数の色が潜む黒の空間として立ち上げた。",
+   "imgWidth": 635,
+   "imgSrc": "images/tl/1e4a0b69cf.jpg"
+  },
+  {
+   "year": 2012,
+   "series": "黒の時代系（シーケンス）",
+   "pageTitle": "黒の時代",
+   "titleJa": "before clouds are captured",
+   "titleEn": "",
+   "spec": "鉛筆・ミクストメディア・パネル",
+   "link": "works/works-black_era.html#work-blk05",
+   "desc": "雲が定義される前の、まだ形を持たない大気の状態。輪郭が確定する直前の漂う気配を、黒の濃淡が織りなす層として捉えた一作。",
+   "imgWidth": 612,
+   "imgSrc": "images/tl/0cb1fc4a4d.jpg"
+  },
+  {
+   "year": 2012,
+   "series": "黒の時代系（シーケンス）",
+   "pageTitle": "黒の時代",
+   "titleJa": "乙姫",
+   "titleEn": "",
+   "spec": "鉛筆・ミクストメディア・パネル",
+   "link": "works/works-black_era.html#work-blk06",
+   "desc": "常世の国を統べる存在として、浦島太郎の物語にもう一つの視座を与える。黒い水底に沈む宮殿の気配は、招くものであると同時に、決して戻れない不可逆の象徴でもある。",
+   "imgWidth": 671,
+   "imgSrc": "images/tl/2063fe240c.jpg"
+  }
+ ],
+ "2010": [
+  {
+   "year": 2010,
+   "series": "40273系（シーケンス）",
+   "pageTitle": "40273",
+   "titleJa": "風力発電所のイマージュ（銚子）",
+   "titleEn": "Image of Wind Farm (Choshi)",
+   "spec": "21.0 × 29.7 cm ／ ペン・ボード",
+   "link": "works/works-40273.html#work-09",
+   "desc": "銚子の海岸線に立ち並ぶ巨大な風力発電のプロペラ群。人工的な直線と自然の有機的な境界線が交錯する光景を、限定的な色彩の線で抽出している。",
+   "imgWidth": 652,
+   "imgSrc": "images/tl/89c118b10b.jpg"
+  },
+  {
+   "year": 2010,
+   "series": "40273系（シーケンス）",
+   "pageTitle": "40273",
+   "titleJa": "【landscape(Hiraizumi)】",
+   "titleEn": "Untitled",
+   "spec": "97.0 × 130.3 cm ／ 油彩・キャンバス",
+   "link": "works/works-40273.html#work-06",
+   "desc": "風景の一部、あるいは水面の反射や地形の俯瞰図のようにも見える抽象度の高い作品。細かな線の集積と、所々に現れる滲んだような色彩が、無機質なキャンバスに有機的な広がりを与えている。",
+   "imgWidth": 650,
+   "imgSrc": "images/tl/803b0d7f5a.jpg"
+  },
+  {
+   "year": 2010,
+   "series": "40273系（シーケンス）",
+   "pageTitle": "40273",
+   "titleJa": "【a_girl】",
+   "titleEn": "Lithograph",
+   "spec": "29.7 × 21.0 cm ／ リトグラフ",
+   "link": "works/works-40273.html#work-a-girl",
+   "desc": "対象を直接描くのではなく、フィルター（版）を通してイメージを出力するプロセスそのものが、私たちが現実の光景をどう知覚し、記憶しているかという不確かさと重なり合う。",
+   "imgWidth": 477,
+   "imgSrc": "images/tl/7acdba4fae.jpg"
+  },
+  {
+   "year": 2010,
+   "series": "40273系（シーケンス）",
+   "pageTitle": "40273",
+   "titleJa": "影と遊ぶ",
+   "titleEn": "play with shadow",
+   "spec": "145.5 × 97.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-40273.html#work-05",
+   "desc": "明るい路地を歩く少女と、路面に反射するその影。光と影の反転、そして実像と虚像のコントラストが日常の風景を異化させる。",
+   "imgWidth": 455,
+   "imgSrc": "images/tl/73efae3100.jpg"
+  },
+  {
+   "year": 2010,
+   "series": "40273系（シーケンス）",
+   "pageTitle": "40273",
+   "titleJa": "品川駅前",
+   "titleEn": "in_front_of_Shinagawa_Station",
+   "spec": "116.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-40273.html#work-04",
+   "desc": "都市の雑踏の一角、駅前に立つ人々のシルエットを抽出した作品。床のタイルのパターンが赤い線で細かく描かれる一方で、人物や建物的ディテールは徹底して白く抜かれている。無数の人々が行き交うターミナル駅という空間を、これほどまでに静謐で空虚な空間として提示することで、現代都市における個人の匿名性と孤独感が浮き彫りになる。",
+   "imgWidth": 495,
+   "imgSrc": "images/tl/3c6ca4478f.jpg"
+  },
+  {
+   "year": 2010,
+   "series": "40273系（シーケンス）",
+   "pageTitle": "40273",
+   "titleJa": "ビーチにて",
+   "titleEn": "@_the_beach",
+   "spec": "116.7 × 91.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-40273.html#work-03",
+   "desc": "記憶の中の夏の陽炎のような、実体と幻影の狭間を描き出している。",
+   "imgWidth": 492,
+   "imgSrc": "images/tl/ec93544e36.jpg"
+  }
+ ],
+ "2009": [
+  {
+   "year": 2009,
+   "series": "抽象系（シーケンス）",
+   "pageTitle": "抽象",
+   "titleJa": "【Dregs（澱）】",
+   "titleEn": "",
+   "spec": "72.7 × 53.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-abstract.html#work-dregs",
+   "desc": "意識の底流に深く沈殿する記憶の残滓。言語化を拒む内省的な感情を、物質としての絵の具の重なりによってキャンバスに定着させています。",
+   "imgWidth": 620,
+   "imgSrc": "images/tl/ec6f0b77f8.jpg"
+  },
+  {
+   "year": 2009,
+   "series": "抽象系（シーケンス）",
+   "pageTitle": "抽象",
+   "titleJa": "Damage Dealer",
+   "titleEn": "",
+   "spec": "91.0 × 72.7 cm ／ 油彩・キャンバス",
+   "link": "works/works-abstract.html#work-damagedealer",
+   "desc": "黄と青、二つの領域がせめぎ合う画面の中で、人のかたちが溶け、滲み、また結ばれ直していきます。具象と抽象のあわいに留まり続けることで、傷つけること／傷つくことの両義性が一枚の絵肌として定着しています。",
+   "imgWidth": 487,
+   "imgSrc": "images/tl/699d325ca4.jpg"
+  },
+  {
+   "year": 2009,
+   "series": "抽象系（シーケンス）",
+   "pageTitle": "抽象",
+   "titleJa": "3.13【a cAstLe】",
+   "titleEn": "",
+   "spec": "91.0 × 65.2 cm ／ 油彩・キャンバス",
+   "link": "works/works-abstract.html#work-castle",
+   "desc": "構築と崩壊の極限の境界に立ち現れる、脆弱で不確かな構造体です。個人の内面にそびえ立つ、侵されざる砦の静かなポートレートとなっています。",
+   "imgWidth": 609,
+   "imgSrc": "images/tl/285ee4c343.jpg"
+  },
+  {
+   "year": 2009,
+   "series": "抽象系（シーケンス）",
+   "pageTitle": "抽象",
+   "titleJa": "Still-Life♪",
+   "titleEn": "",
+   "spec": "65.2 × 53.0 cm ／ 油彩・キャンバス",
+   "link": "works/works-abstract.html#work-stilllife",
+   "desc": "静物画（Still Life）という古典的テーマの現代的な解体です。静止した物体の内奥に秘められた、密やかな運動性とリズムを楽譜のようにキャンバスに配置しています。",
+   "imgWidth": 484,
+   "imgSrc": "images/tl/9a06c0f010.jpg"
+  },
+  {
+   "year": 2009,
+   "series": "抽象系（シーケンス）",
+   "pageTitle": "抽象",
+   "titleJa": "【CG(Cell-Graphics) [catastrophe] - II】",
+   "titleEn": "",
+   "spec": "65.2 × 50.0 cm ／ グラフィック・油彩",
+   "link": "works/works-abstract.html#work-cg",
+   "desc": "デジタル的な細胞の増殖と、不可避なカタストロフ。油彩という古典的メディアを交錯させながら、現代の視覚的飽和構造を模索した初期の抽象表現です。",
+   "imgWidth": 488,
+   "imgSrc": "images/tl/59c8af793e.jpg"
+  }
+ ]
+};
+
+(function () {
+  var have = {};
+  WORKS_DATA.forEach(function (w) { have[w.year] = true; });
+  Object.keys(WORKS_MORE).forEach(function (y) {
+    if (have[y] || !WORKS_MORE[y].length) return;
+    WORKS_DATA.push(WORKS_MORE[y].shift());
+  });
+  WORKS_DATA.sort(function (a, b) { return b.year - a.year; });
+  var last = {};
+  try { last = JSON.parse(localStorage.getItem('tlPick') || '{}') || {}; } catch (e) {}
+  WORKS_DATA = WORKS_DATA.map(function (w) {
+    var pool = [w].concat(WORKS_MORE[w.year] || []);
+    if (pool.length < 2) return w;
+    var k = Math.floor(Math.random() * pool.length);
+    if (pool[k].imgSrc === last[w.year]) k = (k + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+    last[w.year] = pool[k].imgSrc;
+    return pool[k];
+  });
+  try { localStorage.setItem('tlPick', JSON.stringify(last)); } catch (e) {}
+})();
+
+/* ════════════════════════════════════════════════════════
    タイムライン DOM 生成 & 表記修正 & ツールチップ連動
 ════════════════════════════════════════════════════════ */
 (function () {
@@ -2224,7 +2893,7 @@ var WORKS_DATA = [
   WORKS_DATA.forEach(function (work, i) {
     work.desc = work.desc.replace('左美都焼（さみずやき）の制作・販売', '左美都焼（さみずやき）の販売');
 
-    var tags = work.tags.map(function (t) { return '<span tabindex="0">' + t + '</span>'; }).join('');
+    var tags = (work.tags || []).map(function (t) { return '<span tabindex="0">' + t + '</span>'; }).join('');
     var entry = document.createElement('article');
     entry.className = 'tl-entry';
     entry.dataset.year = work.year;
@@ -2254,10 +2923,10 @@ var WORKS_DATA = [
         '<div class="tl-info">' +
           '<p class="tl-series">' + work.series + '</p>' +
           '<h3 class="tl-title-ja">' + work.titleJa + '</h3>' +
-          '<p class="tl-title-en">' + work.titleEn + '</p>' +
+          (work.titleEn ? '<p class="tl-title-en">' + work.titleEn + '</p>' : '') +
           '<p class="tl-spec">' + work.spec + '</p>' +
           '<p class="tl-desc" data-scramble="true">' + work.desc + '</p>' +
-          '<div class="tl-process">' + tags + '</div>' +
+          (tags ? '<div class="tl-process">' + tags + '</div>' : '') +
         '</div>' +
       '</div>';
     
@@ -2438,9 +3107,11 @@ function closeMenu() {
   var cap = document.querySelector('.hero-caption');
   var capTitle = document.getElementById('heroCapTitle');
   var capSize  = document.getElementById('heroCapSize');
-  /* 1枚目は固定、2枚目以降は来るたびに順番を入れ替える */
-  var order = [0].concat(slides.slice(1).map(function (_, i) { return i + 1; })
+  /* 最初の一枚（HTML の中で来るたびに選んだもの）から始めて、残りは来るたびに順番を入れ替える */
+  var first = window.HERO_FIRST || 0;
+  var order = [first].concat(slides.map(function (_, i) { return i; }).filter(function (i) { return i !== first; })
     .sort(function () { return Math.random() - 0.5; }));
+  if (capTitle) { capTitle.textContent = slides[first].dataset.title || ''; capSize.textContent = slides[first].dataset.size || ''; }
   var pos = 0, timer = null;
   function ensure(img) {
     if (img && !img.getAttribute('src') && img.dataset.src) img.src = img.dataset.src;
@@ -2475,24 +3146,6 @@ function closeMenu() {
   document.addEventListener('visibilitychange', function () {
     clearInterval(timer); if (!document.hidden) start();
   });
-})();
-
-/* ════════════════════════════════════════════════════════
-   ヒーローの絵の棚（途切れずに流れるよう、中身を複製してつなぐ）
-════════════════════════════════════════════════════════ */
-(function () {
-  var track = document.getElementById('heroShelfTrack');
-  if (!track) return;
-  var items = Array.from(track.children);
-  /* 並びも来るたびに少し変える */
-  items.sort(function () { return Math.random() - 0.5; }).forEach(function (li) { track.appendChild(li); });
-  items.forEach(function (li) {
-    var c = li.cloneNode(true);
-    c.setAttribute('aria-hidden', 'true');
-    c.querySelector('a').setAttribute('tabindex', '-1');
-    track.appendChild(c);
-  });
-  track.style.setProperty('--shelf-dur', Math.round(items.length * 4.6) + 's');
 })();
 
 /* ════════════════════════════════════════════════════════
