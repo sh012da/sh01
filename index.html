@@ -13,10 +13,11 @@
   /* 通信を節約したい環境（データセーバー・2G 回線・メモリの少ない端末）では、軽い出方だけにする。画像や映像は一つも足さない */
   window.LITE = (function(){ try { var c = navigator.connection || {}; return !!(c.saveData || /(^|-)2g$/.test(c.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory <= 2)); } catch(e){ return false; } })();
   /* 最初の画面の字の出方（公開後の手直し12）：来るたびに四つから選ぶ。前の回と同じものは選ばない。
-     w＝水面（これまでの、糸の下から字が浮かぶ出方）／d＝散らばった記号が寄り集まる／s＝細く切れた字が画面の両外から走りこむ／r＝記号の雨が画面の上の外から降りて字になる。
-     ?hero=w|d|s|r を付けると選べる */
+     w＝水面（これまでの、糸の下から字が浮かぶ出方）／d＝散らばった記号が寄り集まる／s＝細く切れた字が画面の両外から走りこむ／r＝記号の雨が画面の上の外から降りて字になる／
+     i＝墨のにじみ（画家のページのステートメントの出方。字がぼけた墨のように下から浮かび、定まる）。
+     ?hero=w|d|s|r|i を付けると選べる */
   window.HM = (function(){
-    var q = (location.search.match(/[?&]hero=([dwsr])/) || [])[1], l = '', A = window.LITE ? ['w', 'd'] : ['w', 'd', 's', 'r'], m;
+    var q = (location.search.match(/[?&]hero=([dwsri])/) || [])[1], l = '', A = window.LITE ? ['w', 'd', 'i'] : ['w', 'd', 's', 'r', 'i'], m;
     if (q) return q;
     try { l = localStorage.getItem('sh01-hm') || ''; } catch(e){}
     A = A.filter(function(x){ return x !== l.slice(-1); });
@@ -1124,6 +1125,14 @@ html.js:not(.hm-w) .hero-role .c.is-as{opacity:1}
 /* s：字は切れ端が集まり終えてから、その場でちらついて定まる ／ r：字は画面の上の外から落ちてきて止まる */
 html.js.hm-s .hero-name .ci{transition:opacity .2s linear}
 html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),opacity .12s linear}
+/* i：墨のにじみ（2027-01-02、画家のページのステートメントの出方を移した）。字は一字ずつ、ぼけた墨のように少し下・少し小さい姿から浮かび、
+   にじみが引いて定まる。英字の名前と「美術家」も同じ出方。記号やちらつきは使わない */
+html.js.hm-i .hero-name .ci{transform:translateY(.42em) scale(.92);filter:blur(.14em);transition:transform 1.6s cubic-bezier(.2,.8,.2,1),filter 1.6s cubic-bezier(.2,.8,.2,1),opacity 1.6s cubic-bezier(.2,.8,.2,1)}
+html.js.hm-i .hero-name .ci.is-as{transform:none;filter:blur(0)}
+html.js.hm-i .hero-name.is-done .ci{filter:none;transition:none}
+html.js.hm-i .hero-en,html.js.hm-i .hero-role .c{transform:translateY(.6em) scale(.92);filter:blur(10px);transition:opacity 1.6s cubic-bezier(.2,.8,.2,1),transform 1.6s cubic-bezier(.2,.8,.2,1),filter 1.6s cubic-bezier(.2,.8,.2,1)}
+html.js.hm-i .hero-en.is-v,html.js.hm-i .hero-role .c.is-as{transform:none;filter:blur(0)}
+html.js.hm-i .hero-meta.is-done .hero-en,html.js.hm-i .hero-meta.is-done .hero-role .c{filter:none}
 /* 記号の雨（r）：上の外から下の外へ降りる列。字に落ちる列は、先頭の記号が明るい */
 .rain{position:absolute;inset:0;z-index:6;overflow:hidden;pointer-events:none}
 .rain b{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;font-family:"Courier New","MS Gothic",monospace;font-weight:400;font-style:normal;line-height:1.05;color:var(--sand);text-shadow:0 0 .35em rgba(211,198,181,.6);will-change:transform}
@@ -1151,6 +1160,9 @@ html.js.hm-r .hero-name .ci{transition:transform .8s cubic-bezier(.55,0,.9,.4),o
 .js .sh.shx-s .shw .c{transition:transform .95s cubic-bezier(.85,0,.15,1),opacity .2s linear;transition-delay:0s}
 .js .sh.shx-r .shw .c{transition:transform .85s cubic-bezier(.55,0,.9,.4),opacity .12s linear;transition-delay:0s}
 .js .sh.shx .shw .c.is-as{opacity:1;transform:none}
+/* shx-i：墨のにじみ。ぼけた墨のように、少し下・少し小さい姿から一字ずつ浮かんで定まる */
+.js .sh.shx-i .shw .c{transform:translateY(.6em) scale(.92);filter:blur(12px);transition:opacity 1.6s cubic-bezier(.2,.8,.2,1),transform 1.6s cubic-bezier(.2,.8,.2,1),filter 1.6s cubic-bezier(.2,.8,.2,1);transition-delay:0s}
+.js .sh.shx-i .shw .c.is-as{transform:none;filter:blur(0)}
 /* 下の作品の写真：一枚ずつ、波紋（これまで）・上から降りる走査線（dgm-s）・左から走る縦の縞（dgm-v）のどれかで現れる。通ったあとは元の写真 */
 .dig-ok .dg.dgm-s{-webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--dg) * 125% - 25%),transparent calc(var(--dg) * 125% - 25%)),repeating-linear-gradient(to bottom,#000 0 3px,transparent 3px 7px),linear-gradient(to bottom,#000 calc(var(--dg) * 125%),transparent calc(var(--dg) * 125%));mask-image:linear-gradient(to bottom,#000 calc(var(--dg) * 125% - 25%),transparent calc(var(--dg) * 125% - 25%)),repeating-linear-gradient(to bottom,#000 0 3px,transparent 3px 7px),linear-gradient(to bottom,#000 calc(var(--dg) * 125%),transparent calc(var(--dg) * 125%));-webkit-mask-composite:source-over,source-in,source-over;mask-composite:add,intersect,add;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .dig-ok .dg.dgm-v{-webkit-mask-image:linear-gradient(to right,#000 calc(var(--dg) * 130% - 30%),transparent calc(var(--dg) * 130% - 30%)),repeating-linear-gradient(to right,#000 0 6px,transparent 6px 15px),linear-gradient(to right,#000 calc(var(--dg) * 130%),transparent calc(var(--dg) * 130%));mask-image:linear-gradient(to right,#000 calc(var(--dg) * 130% - 30%),transparent calc(var(--dg) * 130% - 30%)),repeating-linear-gradient(to right,#000 0 6px,transparent 6px 15px),linear-gradient(to right,#000 calc(var(--dg) * 130%),transparent calc(var(--dg) * 130%));-webkit-mask-composite:source-over,source-in,source-over;mask-composite:add,intersect,add;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
@@ -2071,6 +2083,7 @@ window.FONTS = (function(){
 (function(){
   var nm = document.getElementById('heroName'), meta = document.getElementById('heroMeta'), done = false;
   function go(){ if (done) return; done = true; requestAnimationFrame(function(){
+    if (window.HM === 'i'){ goI(); return; }
     if (window.HM !== 'w'){ goX(window.HM); return; }
     nm.classList.add('is-in'); meta.classList.add('is-in'); setTimeout(function(){ nm.classList.add('is-done'); drift(); }, REDUCE ? 5600 : 3900);
     /* 水面の回：字は糸の下から浮かびながら、水面の下にあるように揺らぎ、静まって定まる */
@@ -2249,6 +2262,16 @@ window.FONTS = (function(){
     setTimeout(function(){ if (hT && !hT.children.length) window.SCR(spans(hT), { gap:26, jit:60, hold:420 * R, iv:iv }); }, 420 * R);
     setTimeout(function(){ var t = en.textContent, sp = spans(en); en.classList.add('is-v'); window.SCR(sp, { gap:42 * R, jit:40, hold:380 * R, iv:iv }, function(){ en.textContent = t; }); }, 950 * R);
     setTimeout(function(){ window.SCR(role, { gap:150 * R, hold:420 * R, iv:iv, on:as }, function(){ meta.classList.add('is-done'); }); }, 1700 * R);
+  }
+  /* 墨のにじみ（i）：名前は一字ずつ、ぼけた墨のように浮かんで定まる。英字の名前、「美術家」の順に続く（出方は CSS の hm-i） */
+  function goI(){
+    var R = REDUCE ? 1.5 : 1, cis = [].slice.call(nm.querySelectorAll('.ci')), gap = 300 * R, t0 = 200;
+    cis.forEach(function(e, i){ setTimeout(function(){ e.classList.add('is-as'); }, t0 + i * gap); });
+    setTimeout(function(){ nm.classList.add('is-done'); drift(); }, t0 + (cis.length - 1) * gap + 1700 * R);
+    var en = meta.querySelector('.hero-en'), role = [].slice.call(meta.querySelectorAll('.hero-role .c')), r0 = 1500 * R, rg = 260 * R;
+    setTimeout(function(){ en.classList.add('is-v'); }, 900 * R);
+    role.forEach(function(e, i){ setTimeout(function(){ e.classList.add('is-as'); }, r0 + i * rg); });
+    setTimeout(function(){ meta.classList.add('is-done'); }, r0 + role.length * rg + 1700 * R);
   }
   /* 字がそろったあと、最初の画面を離れるにつれて、字はそれぞれ少し違う速さで上へ漂う（いちばん速い字でも字の高さの3割ほど） */
   var K = [], raf = 0, top = document.getElementById('top'), TH = 1, FS = 100, LP = -1;
@@ -3489,13 +3512,13 @@ window.NEWS_ST = (function(){
   window.FONTS.then(function(){ setTimeout(function(){ hn.classList.add('is-v'); }, ms); });
 })();
 /* ── 章の始まり（公開後の手直し12）：線と番号は画面の外から（CSS）。章の英字の出方は章ごとに選ぶ（となりの章とは同じにしない）：
-      d＝散った記号から寄り集まる／s＝画面の横の外から走りこむ／r＝画面の上の外から落ちる／w＝番号から波紋が画面の外までひろがる。
+      d＝散った記号から寄り集まる／s＝画面の横の外から走りこむ／r＝画面の上の外から落ちる／w＝番号から波紋が画面の外までひろがる／i＝墨のにじみ。
       下の作品の写真も、一枚ずつ現れ方を選ぶ ── */
 (function(){
   if (DIG) [].forEach.call(document.querySelectorAll('.dg'), function(el){ var r = Math.random(); if (r < .3) el.classList.add('dgm-s'); else if (r < .55) el.classList.add('dgm-v'); });
   if (!('IntersectionObserver' in window)) return;
   var W = window.innerWidth, H = window.innerHeight, k = REDUCE ? .25 : 1, R = REDUCE ? 1.7 : 1, prev = '';
-  var A = window.LITE ? ['w', 'd'] : ['w', 'd', 's', 'r'];
+  var A = window.LITE ? ['w', 'd', 'i'] : ['w', 'd', 's', 'r', 'i'];
   var hs = [].slice.call(document.querySelectorAll('main .sh'));
   hs.forEach(function(h){
     var a = A.filter(function(x){ return x !== prev; }), m = a[Math.floor(Math.random() * a.length)], dir = Math.random() < .5 ? -1 : 1;
@@ -3506,7 +3529,7 @@ window.NEWS_ST = (function(){
       if (!c.textContent.trim()){ c.classList.add('is-as'); return; }
       if (m === 'd'){ var an = Math.random() * 6.283, d = (W * .45 + Math.random() * W * .55) * k; sx = Math.cos(an) * d; sy = Math.sin(an) * d * .5; sr = (Math.random() - .5) * 600 * k; ss = 1 + Math.random() * 1.8 * k; }
       else if (m === 's') sx = dir * W * (1 + i * .04) * k;
-      else sy = -H * (.75 + Math.random() * .5) * k;
+      else if (m === 'r') sy = -H * (.75 + Math.random() * .5) * k;
       c.style.setProperty('--sx', sx.toFixed(0) + 'px'); c.style.setProperty('--sy', sy.toFixed(0) + 'px');
       c.style.setProperty('--sr', sr.toFixed(0) + 'deg'); c.style.setProperty('--ss', ss.toFixed(2));
     });
@@ -3520,6 +3543,7 @@ window.NEWS_ST = (function(){
         return;
       }
       var cs = [].filter.call(h.querySelectorAll('.shw .c'), function(c){ return c.textContent.trim(); });
+      if (h._m === 'i'){ cs.forEach(function(c, i){ setTimeout(function(){ c.classList.add('is-as'); }, 150 + i * 90 * R); }); return; }
       var o = h._m === 's' ? { from:250, gap:32 * R, jit:40, hold:700 * R } : (h._m === 'r' ? { from:200, gap:60 * R, jit:420 * R, hold:820 * R } : { from:250, gap:55 * R, jit:150 * R, hold:720 * R });
       o.iv = REDUCE ? 110 : 55; o.on = function(x){ (x.closest('.c') || x).classList.add('is-as'); };
       window.SCR(cs.map(function(c){ return c.querySelector('.tx') || c; }), o);
