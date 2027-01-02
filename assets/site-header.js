@@ -27,19 +27,34 @@
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function abs(h) { return /^(#|https?:|mailto:|\/)/.test(h) ? h : root + h; }
+  /* 目次の英語の項目に添える日本語（ページで変えたいときは data-links に「英語~日本語>#行き先」と書く） */
+  var JA = {
+    'Statement': 'ステートメント', 'Timeline': '年譜', 'Works': '作品', 'Concept': 'コンセプト', 'Gallery': 'ギャラリー',
+    'Visit': '来場案内', 'Thread': '糸', 'Story': '物語', 'Room': '部屋', 'Making': '制作', 'Field Notes': '踏査記録',
+    'Profile': 'プロフィール', 'News': 'お知らせ', 'Career': '経歴', 'Walk': '歩く', 'Vertical': '垂直', 'Threshold': '境界',
+    'Specimens': '標本', 'Site Plan': '配置図', 'Site': '敷地', 'Route': '行程', 'Red & Blue': '赤と青', 'Proposal': '提案',
+    'Prologue': '序章', 'Process': '工程', 'Plates': '図版', 'Plants': '植物', 'Plan': '計画', 'Overview': '概要',
+    'October': '十月', 'Nagano 1F': '長野 1階', 'Nagano 3F': '長野 3階', 'Ginza': '銀座', 'Mirror': '鏡', 'Mimicry': '擬態',
+    'Material': '素材', 'Lobby': 'ロビー', 'Landscapes': '風景', 'Insects': '昆虫', 'Animals': '動物', 'Horizon': '地平',
+    'Gallery 1F': 'ギャラリー 1階', 'Film': '映像', 'Fieldnotes': '調査記録', 'Days': '日ごとの記録', 'Archives': '資料'
+  };
   function isJa(t) { return /[\u3000-\u9fff]/.test(t); }
 
   var own = (d.links || '').split('|').filter(Boolean).map(function (p) {
-    var i = p.lastIndexOf('>'); return { t: p.slice(0, i).trim(), h: p.slice(i + 1).trim() };
+    var i = p.lastIndexOf('>'), t = p.slice(0, i).trim(), j = t.indexOf('~');
+    var ja = j > -1 ? t.slice(j + 1).trim() : (JA[t] || '');
+    if (j > -1) t = t.slice(0, j).trim();
+    return { t: t, h: p.slice(i + 1).trim(), ja: isJa(t) ? '' : ja };
   });
-  var center = own.length ? own : SITE.map(function (x) { return { t: x[1], h: root + x[3], cur: x[0] === page }; });
+  var center = own.length ? own : SITE.map(function (x) { return { t: x[1], h: root + x[3], ja: x[2], cur: x[0] === page }; });
 
   var css = [
     '[data-old-nav]{display:none!important}',
     'html{scroll-padding-top:88px}',
     '#site-head{--sh-fg:#ece6da;--sh-mute:#a39b8f;--sh-line:rgba(236,230,218,.12);--sh-ease:cubic-bezier(.22,.61,.36,1);position:fixed;top:0;left:0;right:0;z-index:1000;height:72px;box-sizing:border-box;display:flex;align-items:center;gap:28px;padding:0 clamp(18px,4vw,56px);margin:0;font:400 12px/1 "Cormorant Garamond","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--sh-fg);background:rgba(17,16,15,.9);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);border-bottom:1px solid var(--sh-line);transition:background-color .5s var(--sh-ease),border-color .5s ease,transform .45s var(--sh-ease);text-align:left;letter-spacing:0}',
     '#site-head *{box-sizing:border-box;margin:0;padding:0;font:inherit;color:inherit;text-decoration:none;list-style:none;background:none;border:0;text-shadow:none;text-transform:none}',
-    '#site-head.is-clear{background:linear-gradient(rgba(10,9,8,.66),rgba(10,9,8,.28) 70%,rgba(10,9,8,0));border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}',
+    '#site-head a,#site-head a:hover,#site-head button,#site-menu a,#site-menu a:hover,#site-menu button{opacity:1}',
+    '#site-head.is-clear{background:linear-gradient(rgba(10,9,8,.68),rgba(10,9,8,.5) 72%,rgba(10,9,8,0)) no-repeat padding-box;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}',
     '#site-head.is-clear .sh-brand,#site-head.is-clear .sh-links a,#site-head.is-clear .sh-here{color:#f4efe6;text-shadow:0 0 1px rgba(0,0,0,.8),0 1px 8px rgba(0,0,0,.6)}',
     '#site-head .sh-id{display:flex;align-items:center;gap:16px;min-width:0;flex:0 0 auto}',
     '#site-head .sh-brand{font-size:15px;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;transition:opacity .3s}',
@@ -47,12 +62,16 @@
     '#site-head .sh-here{display:flex;align-items:center;gap:16px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--sh-mute);white-space:nowrap;transition:color .3s}',
     '#site-head .sh-here::before{content:"";width:1px;height:14px;background:rgba(236,230,218,.28)}',
     '#site-head a.sh-here:hover{color:var(--sh-fg)}',
-    '#site-head .sh-links{flex:1 1 auto;min-width:0;display:flex;justify-content:center;align-items:center;gap:clamp(18px,2.4vw,40px);overflow:hidden}',
+    '#site-head .sh-links{flex:1 1 auto;min-width:0;display:flex;justify-content:center;align-items:center;gap:clamp(18px,2.4vw,40px);overflow:visible}',
     '#site-head .sh-links a{position:relative;display:block;padding:8px 0;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--sh-mute);white-space:nowrap;transition:color .3s}',
     '#site-head .sh-links a.ja{font-size:12px;letter-spacing:.14em}',
-    '#site-head .sh-links a::after{content:"";position:absolute;left:50%;bottom:0;width:14px;height:1px;background:var(--sh-fg);transform:translateX(-50%) scaleX(0);transition:transform .4s var(--sh-ease)}',
+    '#site-head .sh-links a .sh-ja{position:absolute;left:50%;top:100%;margin-top:1px;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:10px;line-height:1;letter-spacing:.14em;text-transform:none;color:var(--sh-mute);white-space:nowrap;opacity:0;transform:translate(-50%,-3px);transition:opacity .35s ease,transform .45s var(--sh-ease);pointer-events:none}',
+    '#site-head.is-clear .sh-links .sh-ja{color:#f4efe6;text-shadow:0 0 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8)}',
+    '#site-head .sh-links a:hover .sh-ja,#site-head .sh-links a:focus-visible .sh-ja,#site-head .sh-links a[aria-current] .sh-ja{opacity:1;transform:translate(-50%,0)}',
+    '#site-head .sh-links a:not(:has(.sh-ja))::after{content:"";position:absolute;left:50%;bottom:0;width:14px;height:1px;background:var(--sh-fg);transform:translateX(-50%) scaleX(0);transition:transform .4s var(--sh-ease)}',
     '#site-head .sh-links a:hover,#site-head .sh-links a[aria-current]{color:var(--sh-fg)}',
     '#site-head .sh-links a:hover::after,#site-head .sh-links a[aria-current]::after{transform:translateX(-50%) scaleX(1)}',
+    '#site-head .sh-links a:focus-visible{outline:none}#site-head .sh-links a:focus-visible .sh-ja{color:var(--sh-fg)}',
     '#site-head .sh-end{display:flex;align-items:center;gap:22px;flex:0 0 auto;margin-left:auto}',
     '#site-head .sh-contact{display:block;padding:10px 18px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;border:1px solid rgba(236,230,218,.34);border-radius:1px;white-space:nowrap;transition:background-color .35s,color .35s,border-color .35s}',
     '#site-head .sh-contact:hover,#site-head .sh-contact[aria-current]{background:var(--sh-fg);color:#141312;border-color:var(--sh-fg)}',
@@ -105,7 +124,8 @@
     '<div class="sh-id"><a class="sh-brand" href="' + root + '" aria-label="Tsuda Shoichi トップページへ">Tsuda Shoichi</a>' + here + '</div>' +
     '<div class="sh-links" role="navigation" aria-label="' + (own.length ? 'このページの目次' : 'サイトの主なページ') + '">' +
     center.map(function (l) {
-      return '<a href="' + esc(abs(l.h)) + '"' + (isJa(l.t) ? ' class="ja"' : '') + (l.cur ? ' aria-current="page"' : '') + '>' + esc(l.t) + '</a>';
+      return '<a href="' + esc(abs(l.h)) + '"' + (isJa(l.t) ? ' class="ja"' : '') + (l.cur ? ' aria-current="page"' : '') + '>' + esc(l.t) +
+        (l.ja ? '<span class="sh-ja" lang="ja">' + esc(l.ja) + '</span>' : '') + '</a>';
     }).join('') + '</div>' +
     '<div class="sh-end"><a class="sh-contact" href="' + root + 'contact.html"' + (page === 'contact' ? ' aria-current="page"' : '') + '>Contact</a>' +
     '<button class="sh-menu" type="button" aria-expanded="false" aria-controls="site-menu"><i aria-hidden="true"></i><span>Menu</span></button></div>' +
@@ -117,7 +137,7 @@
     return '<li><a href="' + esc(href) + '"' + (cur ? ' aria-current="page"' : '') + '>' + esc(en) + (ja ? '<small>' + esc(ja) + '</small>' : '') + '</a></li>';
   }
   var cols = '';
-  if (own.length) cols += '<div><h2>' + (painterOnly ? 'Painter' : 'このページ') + '</h2><ul>' + own.map(function (l) { return li(abs(l.h), l.t); }).join('') + '</ul></div>';
+  if (own.length) cols += '<div><h2>' + (painterOnly ? 'Painter' : 'このページ') + '</h2><ul>' + own.map(function (l) { return li(abs(l.h), l.t, l.ja); }).join('') + '</ul></div>';
   if (painterOnly) {
     cols += '<div><h2>Tsuda Shoichi</h2><ul>' + li(root, 'Top', 'トップページ') + li(root + 'contact.html', 'Contact', 'お問い合わせ') + '</ul></div>';
   } else {
@@ -161,25 +181,38 @@
   var links = head.querySelector('.sh-links');
   function fit() {
     head.classList.remove('is-compact');
-    if (links.offsetParent && links.scrollWidth > links.clientWidth + 1) head.classList.add('is-compact');
+    if (!links.offsetParent) return;
+    var need = 0, kids = links.children, gap = parseFloat(getComputedStyle(links).columnGap) || 0;
+    for (var k = 0; k < kids.length; k++) need += kids[k].offsetWidth + (k ? gap : 0);
+    if (need > links.clientWidth + 1) head.classList.add('is-compact');
   }
   window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   window.addEventListener('load', fit);
   fit();
 
-  /* ページ内の目次：今読んでいる章に線を引く */
-  if (own.length && 'IntersectionObserver' in window) {
-    var map = {};
-    links.querySelectorAll('a[href^="#"]').forEach(function (a) { if (a.getAttribute('href').length > 1) map[a.getAttribute('href').slice(1)] = a; });
-    var seen = {};
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { seen[e.target.id] = e.isIntersecting ? e.boundingClientRect.top : undefined; });
-      var best = null, bt = Infinity;
-      Object.keys(seen).forEach(function (k) { if (seen[k] !== undefined && Math.abs(seen[k]) < bt) { bt = Math.abs(seen[k]); best = k; } });
-      Object.keys(map).forEach(function (k) { if (k === best) map[k].setAttribute('aria-current', 'location'); else map[k].removeAttribute('aria-current'); });
-    }, { rootMargin: '-80px 0px -55% 0px' });
-    var start = function () { Object.keys(map).forEach(function (k) { var el = document.getElementById(k); if (el) io.observe(el); }); };
+  /* ページ内の目次：今読んでいる章の日本語を出す（見出しがヘッダーの少し下まで来た、いちばん後ろの章） */
+  if (own.length) {
+    var spy = [];
+    var now = null, tick = false;
+    var look = function () {
+      tick = false;
+      var best = null, bt = -Infinity;
+      spy.forEach(function (x) { var y = x.el.getBoundingClientRect().top; if (y <= 160 && y > bt) { bt = y; best = x.a; } });
+      if (best === now) return;
+      if (now) now.removeAttribute('aria-current');
+      if (best) best.setAttribute('aria-current', 'location');
+      now = best;
+    };
+    var ask = function () { if (!tick) { tick = true; requestAnimationFrame(look); } };
+    var start = function () {
+      links.querySelectorAll('a[href^="#"]').forEach(function (a) {
+        var el = document.getElementById(a.getAttribute('href').slice(1)); if (el) spy.push({ a: a, el: el });
+      });
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      look();
+    };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   }
 })();
