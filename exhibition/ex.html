@@ -168,6 +168,8 @@
     .shelf-wrap { position: relative; z-index: 10; max-width: 1480px; margin: 0 auto clamp(80px, 9vw, 130px); padding: 0 var(--px); }
     .shelf-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 20px; font-family: var(--en); font-size: 0.74rem; letter-spacing: 0.4em; color: var(--muted-col); text-transform: uppercase; }
     .shelf-cap em { font-style: normal; color: var(--accent); }
+    .cap-tap { display: none; }
+    @media (hover: none) { .cap-hover { display: none; } .cap-tap { display: inline; } }
     .shelf { display: flex; gap: 6px; height: clamp(380px, 64vh, 640px); }
     .sh { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 4px; background: #0b0b0a; clip-path: inset(100% 0 0 0); transition: flex-grow 1.1s var(--ease-expo), clip-path 1.6s cubic-bezier(0.76, 0, 0.18, 1) var(--d, 0ms); }
     .shelf.in .sh { clip-path: inset(0 0 0 0); }
@@ -450,7 +452,7 @@
   </header>
 
   <section class="shelf-wrap" aria-label="すべての展示（写真の帯）">
-    <p class="shelf-cap"><span>Overview &nbsp;— &nbsp;<em id="shelfN">08</em> Exhibitions</span><span class="pc-only">Hover to open</span></p>
+    <p class="shelf-cap"><span>Overview &nbsp;— &nbsp;<em id="shelfN">08</em> Exhibitions</span><span class="pc-only"><span class="cap-hover">Hover to open</span><span class="cap-tap">Tap to open · Tap again to jump</span></span></p>
     <nav class="shelf" id="shelf" aria-label="展示へ移る"></nav>
   </section>
 
@@ -755,12 +757,22 @@
     } else { exs.forEach(function (c) { c.classList.add('in'); }); shelf.classList.add('in'); }
     setCurrent(EX[0].id);
 
-    /* 棚：触れた一本が開く（スマホは横にすべらせる） */
-    var shs = shelf.querySelectorAll('.sh');
+    /* 棚：触れた一本が開く（スマホは横にすべらせる）
+       マウスは乗せれば開き、押せば飛ぶ。iPad などの指やペンでは、1回目のタップで開き、開いた一本をもう一度タップすると飛ぶ */
+    var shs = shelf.querySelectorAll('.sh'), touchTap = null;
+    function openSh(a) { shs.forEach(function (b) { b.classList.toggle('is-on', b === a); }); }
     shs.forEach(function (a) {
-      a.addEventListener('mouseenter', function () { shs.forEach(function (b) { b.classList.toggle('is-on', b === a); }); });
-      a.addEventListener('focus', function () { shs.forEach(function (b) { b.classList.toggle('is-on', b === a); }); });
-      a.addEventListener('click', function () { gtag('event', 'ex_shelf', { exhibition: a.dataset.id }); });
+      a.addEventListener('pointerdown', function (e) {
+        touchTap = e.pointerType === 'mouse' ? null : { el: a, wasOn: a.classList.contains('is-on') };
+      });
+      a.addEventListener('mouseenter', function () { if (!touchTap) openSh(a); });
+      a.addEventListener('focus', function () { if (!touchTap) openSh(a); });
+      a.addEventListener('click', function (e) {
+        var t = touchTap; touchTap = null;
+        /* スマホの横並び（幅 768px 以下）では、どの帯も開いているので 1 回で飛ぶ */
+        if (t && t.el === a && !t.wasOn && window.innerWidth > 768) { e.preventDefault(); openSh(a); return; }
+        gtag('event', 'ex_shelf', { exhibition: a.dataset.id });
+      });
     });
 
     /* 索引：下の札から開く */
