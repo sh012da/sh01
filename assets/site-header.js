@@ -36,7 +36,8 @@
     'Prologue': '序章', 'Process': '工程', 'Plates': '図版', 'Plants': '植物', 'Plan': '計画', 'Overview': '概要',
     'October': '十月', 'Nagano 1F': '長野 1階', 'Nagano 3F': '長野 3階', 'Ginza': '銀座', 'Mirror': '鏡', 'Mimicry': '擬態',
     'Material': '素材', 'Lobby': 'ロビー', 'Landscapes': '風景', 'Insects': '昆虫', 'Animals': '動物', 'Horizon': '地平',
-    'Gallery 1F': 'ギャラリー 1階', 'Film': '映像', 'Fieldnotes': '調査記録', 'Days': '日ごとの記録', 'Archives': '資料'
+    'Gallery 1F': 'ギャラリー 1階', 'Film': '映像', 'Fieldnotes': '調査記録', 'Days': '日ごとの記録', 'Archives': '資料',
+    'Stage': '舞台', 'Programme': '演目', '500×600': '大きさ', 'Work': '作品', 'Record': '記録'
   };
   function isJa(t) { return /[\u3000-\u9fff]/.test(t); }
 
@@ -65,7 +66,8 @@
     '#site-head .sh-links{flex:1 1 auto;min-width:0;display:flex;justify-content:center;align-items:center;gap:clamp(18px,2.4vw,40px);overflow:visible}',
     '#site-head .sh-links a{position:relative;display:block;padding:8px 0;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--sh-mute);white-space:nowrap;transition:color .3s}',
     '#site-head .sh-links a.ja{font-size:12px;letter-spacing:.14em}',
-    '#site-head .sh-links a .sh-ja{position:absolute;left:50%;top:100%;margin-top:1px;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:10px;line-height:1;letter-spacing:.14em;text-transform:none;color:var(--sh-mute);white-space:nowrap;opacity:0;transform:translate(-50%,-3px);transition:opacity .35s ease,transform .45s var(--sh-ease);pointer-events:none}',
+    /* 日本語は英語の上に出す（下だとカーソルの手や矢印に隠れる） */
+    '#site-head .sh-links a .sh-ja{position:absolute;left:50%;bottom:100%;margin-bottom:-4px;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:10px;line-height:1;letter-spacing:.14em;text-transform:none;color:var(--sh-mute);white-space:nowrap;opacity:0;transform:translate(-50%,3px);transition:opacity .35s ease,transform .45s var(--sh-ease);pointer-events:none}',
     '#site-head.is-clear .sh-links .sh-ja{color:#f4efe6;text-shadow:0 0 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8)}',
     '#site-head .sh-links a:hover .sh-ja,#site-head .sh-links a:focus-visible .sh-ja,#site-head .sh-links a[aria-current] .sh-ja{opacity:1;transform:translate(-50%,0)}',
     '#site-head .sh-links a:not(:has(.sh-ja))::after{content:"";position:absolute;left:50%;bottom:0;width:14px;height:1px;background:var(--sh-fg);transform:translateX(-50%) scaleX(0);transition:transform .4s var(--sh-ease)}',
