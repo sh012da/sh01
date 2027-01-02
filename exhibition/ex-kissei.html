@@ -25,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+JP:wght@200;300;400;500&display=swap" rel="stylesheet">
   <style>
     /* 長野県ゆかりのアーティストステージ — 展示記録
-       ページの流れ：開演（幕が開く）→ 序 → 制作（映像と、本番までの7日間）→ 500×600cm（絵が組み上がる）→ プログラム → 本番（照明が移る舞台）→ 作品 → 記録
+       ページの流れ：開演（幕が開く）→ 序 → 制作（映像と、7日間）→ 絵が立ち上がる（早送り映像）→ 500×600cm → 本番の前 → プログラム → 本番（照明が移る舞台）→ 作品 → 記録
        動きを減らす設定のときは、幕は最初から開き、絵は組み上がった姿で見せる。 */
     :root {
       --bg: #070608;
@@ -199,6 +199,25 @@
     .days-bar i { flex: 1; height: 1px; background: var(--line); }
     .days-bar b { display: block; height: 1px; background: var(--amber); transform: scaleX(var(--dp, 0)); transform-origin: left; }
 
+    .day.ph { --dw: min(32vw, calc((100svh - 400px) * 1.5)); }
+    .day.vd { --dw: min(56vw, calc((100svh - 340px) * 1.778)); }
+    .day video, .eve video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+    .day video + figcaption { margin-top: 14px; }
+    .day.ph .day-date b { font-size: clamp(1.8rem, 3vw, 2.6rem); color: var(--ink-2); }
+    .day-date em { font-style: normal; margin-left: 14px; padding: 3px 9px; border: 1px solid rgba(242,194,139,0.45); border-radius: 99px; font-size: 0.58rem; letter-spacing: 0.14em; color: var(--amber); white-space: nowrap; }
+    .rise video { object-position: 50% 60%; }
+    .rise-date { font-family: var(--en); font-weight: 300; font-size: clamp(3rem, 7vw, 6rem); line-height: 1; letter-spacing: 0; color: var(--amber); }
+    .rise-date small { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.2em; color: var(--ink); margin-left: 18px; vertical-align: middle; }
+    .rise-t { font-weight: 300; font-size: clamp(1.9rem, 5.4vw, 4.8rem); line-height: 1.4; letter-spacing: 0.12em; margin-top: 12px; }
+    .rise .film-copy { text-shadow: 0 1px 18px rgba(0,0,0,0.85); padding-right: 90px; }
+    .eve { max-width: 1400px; margin: 0 auto; padding: clamp(100px, 16vh, 180px) var(--px); }
+    .eve .big { font-weight: 300; font-size: clamp(1.9rem, 4.4vw, 3.8rem); line-height: 1.6; letter-spacing: 0.12em; margin: 22px 0 clamp(36px, 6vh, 64px); }
+    .eve .big em { font-style: normal; color: var(--amber); }
+    .eve-ph { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 64px); margin-bottom: clamp(50px, 9vh, 110px); }
+    .eve-ph figure + figure { margin-top: clamp(0px, 7vh, 80px); }
+    .eve-ph figcaption { display: block; font-family: var(--ja); font-size: 0.86rem; letter-spacing: 0.08em; line-height: 1.9; color: var(--ink-2); }
+    .eve-ph figcaption b { display: block; font-weight: 400; font-size: 1.1rem; color: var(--ink); }
+
     /* ═══════════ 本番：照明が移る舞台 ═══════════ */
     .live { position: relative; height: 460vh; background: #000; }
     .live-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
@@ -291,7 +310,15 @@
       .pager { grid-template-columns: 1fr 1fr; }
       .pager .list { grid-column: 1 / -1; grid-row: 2; border: 0; border-top: 1px solid var(--line); padding: 22px; }
       .skip { top: 76px; }
-      .day, .day.wide { --dw: 82vw; }
+      .day, .day.ph, .day.vd { --dw: 82vw; }
+      .eve-ph { grid-template-columns: 1fr; }
+      .rise .film-copy { padding-right: 0; }
+      .rise-date small { display: block; margin: 10px 0 0; }
+      .film.rise { height: auto; min-height: 0; display: block; padding: 0 0 20px; }
+      .film.rise video { position: static; height: auto; aspect-ratio: 16 / 9; }
+      .film.rise::after { display: none; }
+      .rise .film-copy { padding: 26px var(--px) 0; }
+      .film.rise .film-btn { top: 14px; }
       .day-end { padding: 0 12vw; }
       .film-btn { bottom: auto; top: 84px; }
       .live { height: 420vh; }
@@ -354,53 +381,79 @@
       <div>
         <p class="lead rv" style="--d:.15s">長野県にゆかりのある音楽家と美術家が、ひとつの舞台をわけあう。キッセイ文化ホール（長野県松本文化会館）の中ホールで開かれた、<span class="kw">音楽と美術のコラボレーション</span>によるコンサート。</p>
         <p class="lead rv" style="--d:.25s">二組のアーティストが登場し、その第二部「音と絵画が彩る世界のアンプル」に、津田翔一が<span class="kw">絵画で出演しました。</span>舞台の奥には、縦5メートル、横6メートルの《山脈》。音楽が鳴るなか、観客の目の前で、はしごに登って筆を入れるライブペインティングです。</p>
-        <p class="lead rv" style="--d:.3s">ここに残すのは、ホールで描く日々から、本番の舞台までの記録です。</p>
+        <p class="lead rv" style="--d:.3s">ここに残すのは、白いパネルが並ぶ初日から、本番の舞台までの記録です。</p>
         <p class="x-mark rv" style="--d:.35s">Sound <i>×</i> Painting</p>
       </div>
     </section>
 
     <!-- 3. 制作：映像と、本番までの7日間 -->
     <section class="film" id="making" aria-labelledby="mk-t">
-      <video id="film" muted loop playsinline preload="none" poster="../images/exhi-kissei/making-poster.jpg" data-src="../images/exhi-kissei/making-720.mp4" width="1280" height="720" aria-label="ホールの舞台で、大きなパネルに絵の具を重ねていく制作の映像"></video>
+      <video data-auto muted loop playsinline preload="none" poster="../images/exhi-kissei/making-poster.jpg" data-src="../images/exhi-kissei/making-720.mp4" width="1280" height="720" aria-label="ホールの舞台で、大きなパネルに絵の具を重ねていく制作の映像"></video>
       <div class="film-copy">
         <p class="eyebrow rv">Making</p>
         <h2 class="sec-title rv" id="mk-t" style="--d:.1s">Seven <em>Days</em></h2>
-        <p class="film-lead rv" style="--d:.2s">壁に立てかけ、床に広げ、<span class="kw">ホールそのものを</span><span class="kw">アトリエにして描く。</span></p>
+        <p class="film-lead rv" style="--d:.2s">1月28日から2月3日までの7日間。<br><span class="kw">ホールそのものを</span><span class="kw">アトリエにして描く。</span></p>
       </div>
-      <button class="film-btn" id="filmBtn" type="button" aria-pressed="false">Pause</button>
+      <button class="film-btn" type="button">Pause</button>
     </section>
-    <section class="days" id="days" aria-label="本番までの7日間の写真">
+    <section class="days" id="days" aria-label="1月28日から2月1日までの映像と写真">
       <div class="days-pin">
-        <div class="days-bar" aria-hidden="true"><span>1.29</span><i><b></b></i><span>2.4</span></div>
+        <div class="days-bar" aria-hidden="true"><span>1.28</span><i><b></b></i><span>2.2</span></div>
         <div class="days-track" id="track">
-          <figure class="day ">
+          <figure class="day vd">
+            <p class="day-date"><b>1.28</b><span>SUN 10:27<em>Time-lapse</em></span></p>
+            <video data-auto muted loop playsinline preload="none" poster="../images/exhi-kissei/day1.jpg" data-src="../images/exhi-kissei/day1.mp4" width="960" height="540" aria-label="早送り映像。板壁に白いパネルを立て、床に座って描きはじめる"></video>
+            <figcaption><b>白いパネルの前に</b>板の壁に、白いパネルが並ぶ。ここから始まる。</figcaption>
+          </figure>
+          <figure class="day ph low">
             <p class="day-date"><b>1.29</b><span>MON 11:34</span></p>
-            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0129a-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0129a-960.jpg" srcset="../images/exhi-kissei/make-0129a-960.jpg 960w, ../images/exhi-kissei/make-0129a-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 56vw" width="1920" height="1280" alt="板壁に立てたパネルに、赤い絵の具を塗る津田翔一" loading="lazy" decoding="async"></button>
+            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0129a-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0129a-960.jpg" srcset="../images/exhi-kissei/make-0129a-960.jpg 960w, ../images/exhi-kissei/make-0129a-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 34vw" width="1920" height="1280" alt="板壁に立てたパネルに、赤い絵の具を塗る津田翔一" loading="lazy" decoding="async"></button>
             <figcaption><b>赤のひと筆</b>白いパネルの前に立ち、幅の広い筆で赤を引き下ろす。</figcaption>
           </figure>
-          <figure class="day low">
+          <figure class="day ph">
             <p class="day-date"><b>1.29</b><span>MON 16:31</span></p>
-            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0129b-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0129b-960.jpg" srcset="../images/exhi-kissei/make-0129b-960.jpg 960w, ../images/exhi-kissei/make-0129b-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 56vw" width="1920" height="1280" alt="床に座り、二枚並べたパネルの右側に青を描く後ろ姿" loading="lazy" decoding="async"></button>
+            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0129b-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0129b-960.jpg" srcset="../images/exhi-kissei/make-0129b-960.jpg 960w, ../images/exhi-kissei/make-0129b-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 34vw" width="1920" height="1280" alt="床に座り、二枚並べたパネルの右側に青を描く後ろ姿" loading="lazy" decoding="async"></button>
             <figcaption><b>隣のパネルへ</b>床に座り、二枚のあいだをつなぐように青を走らせる。</figcaption>
           </figure>
-          <figure class="day wide">
+          <figure class="day vd">
+            <p class="day-date"><b>1.29</b><span>MON 18:51<em>Time-lapse</em></span></p>
+            <video data-auto muted loop playsinline preload="none" poster="../images/exhi-kissei/day2.jpg" data-src="../images/exhi-kissei/day2.mp4" width="960" height="540" aria-label="早送り映像。青や赤に塗られたパネルの前で描き進める"></video>
+            <figcaption><b>色の柱</b>青、赤、紫。夜にかけて、色の柱が立っていく。</figcaption>
+          </figure>
+          <figure class="day vd">
+            <p class="day-date"><b>1.30</b><span>TUE 11:21<em>Time-lapse</em></span></p>
+            <video data-auto muted loop playsinline preload="none" poster="../images/exhi-kissei/day3.jpg" data-src="../images/exhi-kissei/day3.mp4" width="960" height="540" aria-label="早送り映像。横に並んだパネルの前を移動しながら描く"></video>
+            <figcaption><b>色がつながる</b>端から端へ、座っては立ち、色をつないでいく。</figcaption>
+          </figure>
+          <figure class="day ph low">
             <p class="day-date"><b>1.30</b><span>TUE 15:00</span></p>
-            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0130-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0130-960.jpg" srcset="../images/exhi-kissei/make-0130-960.jpg 960w, ../images/exhi-kissei/make-0130-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 56vw" width="1920" height="1280" alt="ホールの床いっぱいに並べた《山脈》のパネルと、奥でしゃがんで描く姿" loading="lazy" decoding="async"></button>
+            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0130-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0130-960.jpg" srcset="../images/exhi-kissei/make-0130-960.jpg 960w, ../images/exhi-kissei/make-0130-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 34vw" width="1920" height="1280" alt="ホールの床いっぱいに並べた《山脈》のパネルと、奥でしゃがんで描く姿" loading="lazy" decoding="async"></button>
             <figcaption><b>床いちめんの山</b>パネルを床に並べると、山のかたちが見えてくる。</figcaption>
           </figure>
-          <figure class="day low">
-            <p class="day-date"><b>2.2</b><span>FRI 20:56</span></p>
-            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0202a-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0202a-960.jpg" srcset="../images/exhi-kissei/make-0202a-960.jpg 960w, ../images/exhi-kissei/make-0202a-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 56vw" width="1920" height="1280" alt="立てた《山脈》の横で、高所作業台に乗り画面を見つめる姿" loading="lazy" decoding="async"></button>
-            <figcaption><b>絵が立ち上がる</b>床にあった絵が壁になる。上のほうへは、高所作業台で。</figcaption>
+          <figure class="day vd">
+            <p class="day-date"><b>1.31</b><span>WED 20:16<em>Time-lapse</em></span></p>
+            <video data-auto muted loop playsinline preload="none" poster="../images/exhi-kissei/day4.jpg" data-src="../images/exhi-kissei/day4.mp4" width="960" height="540" aria-label="早送り映像。客席ごしに見る舞台で、青いパネルに描く"></video>
+            <figcaption><b>客席ごしの舞台</b>だれもいない客席の先で、青の上に青を重ねる。</figcaption>
           </figure>
-          <figure class="day ">
-            <p class="day-date"><b>2.2</b><span>FRI 20:57</span></p>
-            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0202b-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0202b-960.jpg" srcset="../images/exhi-kissei/make-0202b-960.jpg 960w, ../images/exhi-kissei/make-0202b-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 56vw" width="1920" height="1280" alt="高所作業台の上で、皿の絵の具を筆にとる姿" loading="lazy" decoding="async"></button>
-            <figcaption><b>夜のホールで</b>皿の絵の具をとり、もう一度、画面へ。本番まで、あと二日。</figcaption>
+          <figure class="day vd">
+            <p class="day-date"><b>2.1</b><span>THU 10:27<em>Time-lapse</em></span></p>
+            <video data-auto muted loop playsinline preload="none" poster="../images/exhi-kissei/day5.jpg" data-src="../images/exhi-kissei/day5.mp4" width="960" height="540" aria-label="早送り映像。ホールの高い席から見下ろした舞台で、パネルを並べ替えながら描く"></video>
+            <figcaption><b>高いところから</b>床に並べ、壁に立て、遠くから全体を確かめる。</figcaption>
           </figure>
-          <p class="day-end"><small>2.4 SUN</small>そして、<br>本番の日。</p>
+          <p class="day-end"><small>2.2 FRI</small>そして、<br>絵が立ち上がる。</p>
         </div>
       </div>
+    </section>
+
+    <!-- 2月2日：絵が立ち上がる -->
+    <section class="film rise" id="rise" aria-labelledby="rs-t">
+      <video data-auto muted loop playsinline preload="none" poster="../images/exhi-kissei/day6.jpg" data-src="../images/exhi-kissei/day6.mp4" width="1280" height="720" aria-label="早送り映像。舞台で上の段のパネルがひとつずつ掛けられ、《山脈》が一枚の絵になっていく"></video>
+      <div class="film-copy">
+        <p class="rise-date rv">2.2<small>FRI 14:28 — Time-lapse</small></p>
+        <h2 class="rise-t rv" id="rs-t" style="--d:.1s">絵が、立ち上がる。</h2>
+        <p class="film-lead rv" style="--d:.2s">上の段が一枚ずつ掛けられて、<span class="kw">ばらばらだった景色が、</span><span class="kw">ひとつの山脈になる。</span></p>
+      </div>
+      <button class="film-btn" type="button">Pause</button>
     </section>
 
     <!-- 4. 500 × 600 cm -->
@@ -423,6 +476,30 @@
         </div>
         <p class="counter" aria-hidden="true">Height<b id="cnt">0 cm</b></p>
       </div>
+    </section>
+
+    <!-- 本番の前 -->
+    <section class="eve" id="eve" aria-labelledby="ev-t">
+      <div class="eve-head">
+        <p class="eyebrow rv">Before the Curtain</p>
+        <h2 class="big rv" id="ev-t" style="--d:.1s">暗がりに、<br><em>光</em>をあてる。</h2>
+      </div>
+      <div class="eve-ph">
+        <figure class="rv">
+            <p class="day-date"><b>2.2</b><span>FRI 20:56</span></p>
+            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0202a-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0202a-960.jpg" srcset="../images/exhi-kissei/make-0202a-960.jpg 960w, ../images/exhi-kissei/make-0202a-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 30vw" width="1920" height="1280" alt="立てた《山脈》の横で、高所作業台に乗り画面を見つめる姿" loading="lazy" decoding="async"></button>
+            <figcaption><b>高いところへ、筆を</b>立ち上がった絵に、もう一度向かう。上のほうへは、高所作業台で。</figcaption>
+          </figure>
+        <figure class="rv">
+            <p class="day-date"><b>2.2</b><span>FRI 20:57</span></p>
+            <button class="plate" type="button" data-full="../images/exhi-kissei/make-0202b-1920.jpg" aria-label="写真を大きく見る"><img src="../images/exhi-kissei/make-0202b-960.jpg" srcset="../images/exhi-kissei/make-0202b-960.jpg 960w, ../images/exhi-kissei/make-0202b-1920.jpg 1920w" sizes="(max-width:900px) 82vw, 30vw" width="1920" height="1280" alt="高所作業台の上で、皿の絵の具を筆にとる姿" loading="lazy" decoding="async"></button>
+            <figcaption><b>夜のホールで</b>皿の絵の具をとり、もう一度、画面へ。本番は、二日後。</figcaption>
+          </figure>
+      </div>
+      <figure class="e1 rv">
+        <video data-auto muted loop playsinline preload="none" poster="../images/exhi-kissei/day7.jpg" data-src="../images/exhi-kissei/day7.mp4" width="1280" height="720" aria-label="早送り映像。暗い舞台で《山脈》に光をあて、その前に立って見る"></video>
+        <figcaption><span>2.3 SAT 13:00 — Time-lapse</span><span>舞台の灯りを落として</span></figcaption>
+      </figure>
     </section>
 
     <!-- 5. プログラム -->
@@ -660,16 +737,19 @@
     if (still) { setScale(1); }
     else { window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); onScroll(); }
 
-    /* ── 制作の映像：近づいてから読み込み、見えているあいだだけ流す。動きを減らす設定では、押すまで流さない ── */
-    var film = document.getElementById('film'), filmBtn = document.getElementById('filmBtn'), want = !still, seen = false;
-    function filmSync() {
-      if (want && seen) { if (!film.src) film.src = film.getAttribute('data-src'); var q = film.play(); if (q) q.catch(function () {}); }
-      else film.pause();
-      filmBtn.textContent = want ? 'Pause' : 'Play'; filmBtn.setAttribute('aria-label', want ? '映像を止める' : '映像を再生する');
+    /* ── 映像：近づいてから読み込み、見えているあいだだけ流す。動きを減らす設定では、押すまで流さない。停止ボタンはページの映像すべてに効く ── */
+    var vids = [].slice.call(document.querySelectorAll('video[data-auto]')), btns = [].slice.call(document.querySelectorAll('.film-btn')), want = !still;
+    function vidSync(v) {
+      if (want && v._seen) { if (!v.getAttribute('src')) v.src = v.getAttribute('data-src'); var q = v.play(); if (q) q.catch(function () {}); }
+      else v.pause();
     }
-    filmBtn.addEventListener('click', function () { want = !want; seen = true; filmSync(); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; filmSync(); }, { rootMargin: '200px' }).observe(film);
-    else { seen = true; filmSync(); }
+    function btnSync() { btns.forEach(function (b) { b.textContent = want ? 'Pause' : 'Play'; b.setAttribute('aria-label', want ? 'ページの映像を止める' : 'ページの映像を再生する'); }); }
+    btns.forEach(function (b) { b.addEventListener('click', function () { want = !want; btnSync(); vids.forEach(vidSync); }); });
+    btnSync();
+    if ('IntersectionObserver' in window) {
+      var vio = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target._seen = e.isIntersecting; vidSync(e.target); }); }, { rootMargin: '150px' });
+      vids.forEach(function (v) { vio.observe(v); });
+    } else vids.forEach(function (v) { v._seen = true; vidSync(v); });
 
     /* ── 7日間：広い画面では、縦のスクロールが横の道のりになる。狭い画面では指で横に送る ── */
     var days = document.getElementById('days'), track = document.getElementById('track'), run = 0;
